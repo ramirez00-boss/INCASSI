@@ -1,0 +1,13 @@
+{
+  "name": "Incassi",
+  "short_name": "Incassi",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eef1f4",
+  "theme_color": "#14213d",
+  "lang": "it",
+  "icons": [
+    { "src": "./icona.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

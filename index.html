@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Incassi</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icona.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Incassi">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#14213d">
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#14213d;--mute:#6b7690;--line:#d9dfe8;--c0:#2a6fdb;--c1:#1f9d6b;--c2:#d99a00;--c3:#7a4fd6;--danger:#c0392b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1624;--card:#18223a;--ink:#eef2fb;--mute:#93a0bd;--line:#2a3654;--c0:#5b9bff;--c1:#3fcf93;--c2:#f2b730;--c3:#a687ff;--danger:#ff7a6b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1624;--card:#18223a;--ink:#eef2fb;--mute:#93a0bd;--line:#2a3654;--c0:#5b9bff;--c1:#3fcf93;--c2:#f2b730;--c3:#a687ff;--danger:#ff7a6b;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:480px;margin:0 auto;padding:16px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px}
+.date{color:var(--mute);font-size:14px}
+.total{font-size:40px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+button{font:inherit;color:inherit;cursor:pointer}
+.link{background:none;border:0;color:var(--mute);font-size:14px;padding:6px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cat{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px;text-align:left;border-left:6px solid var(--col);min-height:78px;display:flex;flex-direction:column;justify-content:space-between}
+.cat[aria-pressed="true"]{border-color:var(--col);box-shadow:0 0 0 3px color-mix(in srgb,var(--col) 25%,transparent)}
+.cat .n{font-weight:600;font-size:15px}
+.cat .s{font-size:20px;font-weight:700}
+.cat input{width:100%;font:inherit;font-weight:600;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:var(--bg);color:var(--ink)}
+.entry{margin:16px 0;background:var(--card);border-radius:14px;padding:14px;border:1px solid var(--line)}
+.entry label{display:block;font-size:14px;color:var(--mute);margin-bottom:6px}
+.row{display:flex;gap:8px}
+#amt{flex:1;min-width:0;font:inherit;font-size:28px;font-weight:700;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+#amt:focus,button:focus-visible,.cat input:focus{outline:3px solid var(--col,var(--c0));outline-offset:1px}
+#add{background:var(--col,var(--c0));color:#fff;border:0;border-radius:12px;padding:0 20px;font-weight:700;font-size:16px}
+#add:disabled{opacity:.45}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--col);flex:none}
+.list .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list .tm{color:var(--mute);font-size:13px}
+.list .v{font-weight:600}
+.x{background:none;border:0;color:var(--mute);font-size:22px;line-height:1;padding:4px 8px}
+.empty{color:var(--mute);padding:10px 0}
+.foot{display:flex;justify-content:space-between;margin-top:10px}
+.danger{color:var(--danger)}
+h2{font-size:16px;margin:20px 0 4px}
+[hidden]{display:none!important}
+.foot{align-items:center}
+.nav{display:flex;gap:10px;margin:0 0 12px}
+.nav .link{font-weight:600;color:var(--ink);padding:10px 16px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.edl li select,.edl li input,#mail{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.edl li select{flex:1;min-width:0}.edl li input{width:110px;text-align:right}
+#mail{width:100%;margin-top:6px}.note{color:var(--mute);font-size:14px;min-height:20px}
+.closeBtn{background:var(--ink);color:var(--bg);border:0;border-radius:12px;padding:12px 18px;font-weight:700}
+.sum{margin-top:12px;padding:12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.gbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:14px}
+.gbar .link{font-weight:700;color:var(--c0)}
+</style>
+</head>
+<body>
+<main id="home">
+  <div class="top">
+    <div><div class="date" id="date"></div><div class="total" id="total">0,00 €</div></div>
+    <button class="link" id="edit">Modifica nomi</button>
+  </div>
+  <div class="gbar"><span id="gst">Google Drive non collegato</span><button class="link" id="gbtn">Accedi con Google</button></div>
+  <div class="nav"><button class="link" id="goEdit">Modifica</button></div>
+  <div class="grid" id="cats"></div>
+  <div class="entry" id="entryBox">
+    <label for="amt" id="lbl">Importo per</label>
+    <div class="row">
+      <input id="amt" inputmode="decimal" placeholder="0,00" autocomplete="off">
+      <button id="add" disabled>Aggiungi</button>
+    </div>
+  </div>
+  <h2>Incassi di oggi</h2>
+  <ul class="list" id="list"></ul>
+  <div class="foot"><button class="link danger" id="reset">Azzera giornata</button><button class="closeBtn" id="close">Chiudi giornata</button></div>
+  <div class="sum" id="sum" hidden></div>
+  <h2 id="histT">Giornate chiuse</h2>
+  <ul class="list" id="hist"></ul>
+  <button class="link" id="copyAll">Copia tutte per Excel</button>
+</main>
+<main id="pEdit" hidden>
+  <h2>Modifica incassi di oggi</h2>
+  <ul class="list edl" id="dList"></ul>
+  <div class="foot"><button class="link" id="dBack">Indietro</button><button class="closeBtn" id="dSave">Salva</button></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+(function(){
+  var KEY='incassi-v2', COLORS=['--c0','--c1','--c2','--c3'];
+  var state={names:['CASH','APP','CdC','UB'],entries:[]};
+  var sel=0, editing=false, confirmReset=false;
+  try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&p.names&&p.entries)state=p;}}catch(e){}
+  if(!state.closed)state.closed=[];
+  var TAB=String.fromCharCode(9), NL=String.fromCharCode(10);
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+  function eur(n){return n.toLocaleString('it-IT',{style:'currency',currency:'EUR'});}
+  function dayKey(t){var d=new Date(t);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();}
+  function today(){return state.entries;}
+  function col(i){return 'var('+COLORS[i]+')';}
+  var $=function(id){return document.getElementById(id);};
+  $('date').textContent=new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
+
+  function render(){
+    var t=today(), sums=[0,0,0,0], tot=0;
+    var od=t.length?Math.min.apply(null,t.map(function(e){return e.t;})):Date.now();
+    $('date').textContent='Giornata del '+new Date(od).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
+    t.forEach(function(e){sums[e.c]+=e.a;tot+=e.a;});
+    $('total').textContent=eur(tot);
+    var box=$('cats');box.innerHTML='';
+    state.names.forEach(function(n,i){
+      var b=document.createElement('button');
+      b.className='cat';b.style.setProperty('--col',col(i));
+      b.setAttribute('aria-pressed',String(i===sel));
+      if(editing){
+        var inp=document.createElement('input');inp.value=n;inp.maxLength=20;inp.setAttribute('aria-label','Nome categoria '+(i+1));
+        inp.addEventListener('input',function(){state.names[i]=inp.value||'Categoria '+(i+1);save();updateBits();});
+        inp.addEventListener('click',function(ev){ev.stopPropagation();});
+        b.appendChild(inp);
+      }else{
+        var s1=document.createElement('span');s1.className='n';s1.textContent=n;b.appendChild(s1);
+      }
+      var s2=document.createElement('span');s2.className='s';s2.textContent=eur(sums[i]);b.appendChild(s2);
+      b.addEventListener('click',function(){sel=i;render();$('amt').focus();});
+      box.appendChild(b);
+    });
+    $('edit').textContent=editing?'Fine':'Modifica nomi';
+    updateBits();
+    var ul=$('list');ul.innerHTML='';
+    if(!t.length){var li=document.createElement('li');li.className='empty';li.textContent='Nessun incasso. Scegli una categoria e inserisci un importo.';ul.appendChild(li);}
+    t.slice().reverse().forEach(function(e){
+      var li=document.createElement('li');li.style.setProperty('--col',col(e.c));
+      li.innerHTML='<span class="dot"></span><span class="nm"></span><span class="tm"></span><span class="v"></span><button class="x" aria-label="Elimina incasso">×</button>';
+      li.querySelector('.nm').textContent=state.names[e.c];
+      li.querySelector('.tm').textContent=new Date(e.t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+      li.querySelector('.v').textContent=eur(e.a);
+      li.querySelector('.x').addEventListener('click',function(){state.entries=state.entries.filter(function(x){return x.id!==e.id;});save();render();});
+      ul.appendChild(li);
+    });
+    $('reset').textContent=confirmReset?'Tocca ancora per confermare':'Azzera giornata';
+    renderHist();
+  }
+  function updateBits(){
+    $('entryBox').style.setProperty('--col',col(sel));
+    $('lbl').textContent='Importo per '+state.names[sel];
+    $('add').style.setProperty('--col',col(sel));
+    $('amt').style.setProperty('--col',col(sel));
+    $('add').disabled=!(parse($('amt').value)>0);
+  }
+  function parse(v){var n=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isFinite(n)?Math.round(n*100)/100:0;}
+  function add(){
+    var a=parse($('amt').value);if(!(a>0))return;
+    state.entries.push({id:Date.now()+Math.random(),c:sel,a:a,t:Date.now()});
+    save();$('amt').value='';render();$('amt').focus();
+  }
+  $('amt').addEventListener('input',function(){this.value=this.value.replace(/[^0-9.,]/g,'');updateBits();});
+  $('amt').addEventListener('keydown',function(e){if(e.key==='Enter')add();});
+  $('add').addEventListener('click',add);
+  $('edit').addEventListener('click',function(){editing=!editing;render();});
+  $('reset').addEventListener('click',function(){
+    if(!confirmReset){confirmReset=true;render();setTimeout(function(){confirmReset=false;render();},4000);return;}
+    state.entries=[];
+    confirmReset=false;save();render();
+  });
+  function fmt(n){return n.toFixed(2).replace('.',',');}
+  function rowTsv(r){return [r.date].concat(r.s.map(fmt),[fmt(r.tot)]).join(TAB);}
+  function flash(btn){var o=btn.textContent;btn.textContent='Copiato';setTimeout(function(){btn.textContent=o;},1500);}
+  function copy(txt,btn){
+    function fb(){var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(ta);flash(btn);}
+    try{navigator.clipboard.writeText(txt).then(function(){flash(btn);},fb);}catch(e){fb();}
+  }
+  function renderHist(){
+    var h=$('hist');h.innerHTML='';var c=state.closed;
+    $('histT').hidden=!c.length;$('copyAll').hidden=!c.length;
+    c.slice().reverse().forEach(function(r){
+      var li=document.createElement('li');
+      li.innerHTML='<span class="nm"></span><span class="v"></span><button class="link cp">Copia riga</button><button class="x" aria-label="Elimina giornata">×</button>';
+      li.querySelector('.nm').textContent=r.date;li.querySelector('.v').textContent=eur(r.tot);
+      var cp=li.querySelector('.cp');cp.addEventListener('click',function(){copy(rowTsv(r),cp);});
+      li.querySelector('.x').addEventListener('click',function(){state.closed=state.closed.filter(function(x){return x.id!==r.id;});save();render();});
+      h.appendChild(li);
+    });
+  }
+  var confirmClose=false;
+  $('close').addEventListener('click',function(){
+    var t=today(),sm=$('sum');
+    if(!t.length){sm.hidden=false;sm.textContent='Non ci sono incassi da chiudere.';return;}
+    if(!confirmClose){confirmClose=true;$('close').textContent='Tocca ancora per chiudere';setTimeout(function(){confirmClose=false;$('close').textContent='Chiudi giornata';},4000);return;}
+    var s=[0,0,0,0];t.forEach(function(e){s[e.c]+=e.a;});
+    openD=new Date(Math.min.apply(null,t.map(function(e){return e.t;})));
+    lastT=t.slice().sort(function(a,b){return a.t-b.t;});
+    var label=openD.toLocaleDateString('it-IT');
+    var ex=state.closed.filter(function(r){return r.date===label;})[0];
+    if(ex){for(var i=0;i<4;i++)ex.s[i]=Math.round((ex.s[i]+s[i])*100)/100;}
+    else{ex={id:Date.now(),date:label,s:s.map(function(v){return Math.round(v*100)/100;}),tot:0};state.closed.push(ex);}
+    ex.tot=Math.round(ex.s.reduce(function(a,b){return a+b;},0)*100)/100;
+    state.entries=[];
+    confirmClose=false;$('close').textContent='Chiudi giornata';save();render();
+    sm.hidden=false;sm.textContent='Giornata del '+label+' chiusa: '+eur(ex.tot)+'.';
+    saveXlsx(label,ex,sm);
+  });
+  $('copyAll').addEventListener('click',function(){
+    var rows=[['Data'].concat(state.names,['Totale']).join(TAB)].concat(state.closed.map(rowTsv));
+    copy(rows.join(NL),this);
+  });
+  var dl=null, mcp=null;
+  try{if(window.claude&&claude.use)claude.use('downloads').then(function(d){dl=d;},function(){});}catch(e){}
+  try{if(window.claude&&claude.use)claude.use('mcp').then(function(m){mcp=m;},function(){});}catch(e){}
+  function p2(n){return String(n).padStart(2,'0');}
+  var openD=new Date(), lastT=[];
+  function fname(){var d=openD;return p2(d.getDate())+'-'+p2(d.getMonth()+1)+'-'+String(d.getFullYear()).slice(2)+' giornaliero.xlsx';}
+  function buildXlsx(label,ex,type){
+    var ws={};
+    function put(a,v,f){ws[a]=f?{t:'n',f:f,v:v||0}:(typeof v==='number'?{t:'n',v:v}:{t:'s',v:v});}
+    var cols=[[],[],[],[]];lastT.forEach(function(e){cols[e.c].push(e.a);});
+    var n=Math.max(14,cols[0].length,cols[1].length,cols[2].length,cols[3].length);
+    var sr=n+2,hr=n+3,dr=n+4,tr=n+5,grand=0;
+    ['DATA','CONT','APP','C C','UB'].forEach(function(h,i){put('ABCDE'.charAt(i)+'1',h);put('ABCDE'.charAt(i)+hr,h);});
+    put('A2',label);
+    ['B','C','D','E'].forEach(function(c,i){
+      var sum=0;cols[i].forEach(function(v,k){put(c+(k+2),v);sum+=v;});
+      sum=Math.round(sum*100)/100;grand+=sum;
+      put(c+sr,sum,'SUM('+c+'2:'+c+(n+1)+')');put(c+dr,sum,c+sr);
+    });
+    put('A'+dr,label);put('A'+tr,'TOT');put('B'+tr,Math.round(grand*100)/100,'SUM(B'+dr+':E'+dr+')');
+    ws['!ref']='A1:E'+tr;ws['!cols']=[{wch:12},{wch:10},{wch:10},{wch:10},{wch:10}];
+    var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Giornaliero');
+    return XLSX.write(wb,{bookType:'xlsx',type:type||'array'});
+  }
+  var CLIENT_ID='313075961247-l6n0164kavapgsb38g7fifv3oqhbihv9.apps.googleusercontent.com';
+  var MIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  var CATS=['CONT','APP','C C','UB'];
+  var tok=null,tokExp=0,tc=null,pend=null;
+  function setG(on){$('gst').textContent=on?'Google collegato':'Google non collegato';$('gbtn').hidden=on;}
+  function errText(e){
+    if(e==='offline')return 'Accesso Google non disponibile: serve internet.';
+    if(e==='popup_failed_to_open')return 'Il browser ha bloccato la finestra di accesso Google.';
+    if(e==='popup_closed')return 'Accesso Google annullato.';
+    return 'Accesso Google non riuscito.';
+  }
+  function getToken(cb){
+    if(tok&&Date.now()<tokExp-60000){cb(null,tok);return;}
+    if(!(window.google&&google.accounts&&google.accounts.oauth2)){cb('offline');return;}
+    if(!tc){
+      tc=google.accounts.oauth2.initTokenClient({
+        client_id:CLIENT_ID,scope:'https://www.googleapis.com/auth/drive.file',
+        callback:function(r){
+          var f=pend;pend=null;
+          if(r&&r.access_token){tok=r.access_token;tokExp=Date.now()+(r.expires_in||3600)*1000;setG(true);if(f)f(null,tok);}
+          else{tok=null;setG(false);if(f)f((r&&r.error)||'denied');}
+        },
+        error_callback:function(e){var f=pend;pend=null;if(f)f((e&&e.type)||'denied');}
+      });
+    }
+    pend=cb;tc.requestAccessToken({});
+  }
+  $('gbtn').addEventListener('click',function(){getToken(function(err){if(err)$('gst').textContent=errText(err);});});
+  function gj(url,opt,t){
+    opt=opt||{};opt.headers=Object.assign({Authorization:'Bearer '+t},opt.headers||{});
+    return fetch(url,opt).then(function(r){return r.json().then(function(j){if(!r.ok){var e=new Error('http');e.status=r.status;throw e;}return j;});});
+  }
+  function post(url,body,t){return gj(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)},t);}
+  function monthName(d){return 'Incassi '+d.getFullYear()+'-'+p2(d.getMonth()+1);}
+  function findOrCreate(name,t){
+    var q="name='"+name+"' and mimeType='application/vnd.google-apps.spreadsheet' and trashed=false";
+    return gj('https://www.googleapis.com/drive/v3/files?q='+encodeURIComponent(q)+'&fields='+encodeURIComponent('files(id,name)'),{},t).then(function(r){
+      if(r.files&&r.files.length)return r.files[0].id;
+      return post('https://sheets.googleapis.com/v4/spreadsheets',{properties:{title:name,locale:'it_IT'},sheets:[{properties:{title:'Riepilogo'}},{properties:{title:'Dettaglio'}}]},t).then(function(sh){
+        var id=sh.spreadsheetId;
+        return post('https://sheets.googleapis.com/v4/spreadsheets/'+id+'/values:batchUpdate',{valueInputOption:'USER_ENTERED',data:[
+          {range:'Riepilogo!A1:F3',values:[['TOTALE MESE','=SUM(B4:B)','=SUM(C4:C)','=SUM(D4:D)','=SUM(E4:E)','=SUM(F4:F)'],[],['DATA'].concat(CATS,['TOT'])]},
+          {range:'Dettaglio!A1:D1',values:[['DATA','ORA','CATEGORIA','IMPORTO']]}]},t).then(function(){return id;});
+      });
+    });
+  }
+  function appendRows(id,range,rows,t){
+    return post('https://sheets.googleapis.com/v4/spreadsheets/'+id+'/values/'+encodeURIComponent(range)+':append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS',{values:rows},t);
+  }
+  function saveXlsx(label,ex,sm){
+    var msg=document.createElement('span');sm.appendChild(msg);
+    function note(t){msg.appendChild(document.createTextNode(t));}
+    // Excel da condividere (secondario)
+    if(window.XLSX){
+      try{
+        var data=buildXlsx(label,ex,'array'),blob=new Blob([data],{type:MIME}),file=null,name=fname();
+        try{file=new File([blob],name,{type:MIME});}catch(e){}
+        var btn=document.createElement('button');btn.className='link';btn.style.display='block';btn.style.marginTop='8px';
+        btn.textContent='Invia anche il file Excel (Salva su Drive, Mail…)';
+        btn.addEventListener('click',function(){
+          if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:name}).catch(function(){});}
+          else{var l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=name;document.body.appendChild(l);l.click();document.body.removeChild(l);}
+        });
+        sm.appendChild(btn);
+      }catch(e){}
+    }
+    var s=[0,0,0,0];lastT.forEach(function(e){s[e.c]+=e.a;});
+    s=s.map(function(v){return Math.round(v*100)/100;});
+    var tot=Math.round(s.reduce(function(a,b){return a+b;},0)*100)/100;
+    var mname=monthName(openD);
+    getToken(function(err,t){
+      if(err){note(' '+errText(err)+' La giornata è chiusa ma non è nel foglio.');return;}
+      findOrCreate(mname,t).then(function(id){
+        var rows=lastT.map(function(e){var d=new Date(e.t);return [label,p2(d.getHours())+':'+p2(d.getMinutes()),CATS[e.c],e.a];});
+        return appendRows(id,'Riepilogo!A4:F',[[label].concat(s,[tot])],t).then(function(){
+          return appendRows(id,'Dettaglio!A2:D',rows,t);
+        }).then(function(){
+          note(' Riga aggiunta al foglio '+mname+'.');
+          var l=document.createElement('a');l.href='https://docs.google.com/spreadsheets/d/'+encodeURIComponent(id)+'/edit';l.target='_blank';l.className='link';l.style.display='block';l.textContent='Apri il foglio';sm.appendChild(l);
+        });
+      }).catch(function(e){
+        if(e&&e.status===401){tok=null;setG(false);}
+        note(e&&e.status===403?' Google ha rifiutato l\u2019operazione: controlla che la tua email sia tra gli utenti di test e che le API Sheets e Drive siano attive.':e&&e.status?' Scrittura nel foglio non riuscita (errore '+e.status+').':' Non so se la scrittura nel foglio è riuscita: controlla il foglio.');
+      });
+    });
+  }
+  var draft=[];
+  function showView(v){$('home').hidden=v!=='home';$('pEdit').hidden=v!=='edit';window.scrollTo(0,0);}
+  function renderDraft(){
+    var ul=$('dList');ul.innerHTML='';
+    if(!draft.length){var em=document.createElement('li');em.className='empty';em.textContent='Nessun incasso da correggere.';ul.appendChild(em);return;}
+    draft.forEach(function(e){
+      var li=document.createElement('li');
+      var sl=document.createElement('select');
+      state.names.forEach(function(n,i){var o=document.createElement('option');o.value=i;o.textContent=n;sl.appendChild(o);});
+      sl.value=e.c;sl.setAttribute('aria-label','Categoria');sl.addEventListener('change',function(){e.c=+sl.value;});
+      var inp=document.createElement('input');inp.setAttribute('inputmode','decimal');inp.setAttribute('aria-label','Importo');inp.value=String(e.a).replace('.',',');
+      inp.addEventListener('input',function(){inp.value=inp.value.replace(/[^0-9.,]/g,'');e.a=parse(inp.value);});
+      var x=document.createElement('button');x.className='x';x.textContent='×';x.setAttribute('aria-label','Elimina');
+      x.addEventListener('click',function(){draft=draft.filter(function(d){return d!==e;});renderDraft();});
+      li.appendChild(sl);li.appendChild(inp);li.appendChild(x);ul.appendChild(li);
+    });
+  }
+  $('goEdit').addEventListener('click',function(){draft=today().map(function(e){return {id:e.id,c:e.c,a:e.a,t:e.t};});renderDraft();showView('edit');});
+  $('dBack').addEventListener('click',function(){showView('home');});
+  $('dSave').addEventListener('click',function(){
+    var tIds={};today().forEach(function(e){tIds[e.id]=1;});
+    state.entries=state.entries.filter(function(e){return !tIds[e.id];}).concat(draft.filter(function(d){return d.a>0;})).sort(function(a,b){return a.t-b.t;});
+    save();render();showView('home');
+  });
+  render();
+})();
+</script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});</script>
+</body>
+</html>
