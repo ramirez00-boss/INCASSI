@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Incassi</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icona.png">
@@ -66,6 +66,7 @@ h2{font-size:16px;margin:20px 0 4px}
 #kp button:active{filter:brightness(.92)}
 #kp .kadd{grid-column:1/-1;background:var(--col,var(--c0));color:#fff;font-size:18px;font-weight:700}
 body.kpOpen #home{padding-bottom:350px}
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 </style>
 </head>
 <body>
@@ -304,7 +305,12 @@ body.kpOpen #home{padding-bottom:350px}
       .catch(function(e){e.stage='create';throw e;})
       .then(function(sh){
         var v=dailyValues(label);
-        return post('https://sheets.googleapis.com/v4/spreadsheets/'+sh.spreadsheetId+'/values:batchUpdate',{valueInputOption:'USER_ENTERED',data:[{range:'Giornaliero!A1:E'+v.length,values:v}]},t).then(function(){return sh.spreadsheetId;});
+        return post('https://sheets.googleapis.com/v4/spreadsheets/'+sh.spreadsheetId+'/values:batchUpdate',{valueInputOption:'USER_ENTERED',data:[{range:'Giornaliero!A1:E'+v.length,values:v}]},t).then(function(){
+          var tr=v.length,sid=sh.sheets[0].properties.sheetId,k={style:'SOLID',width:1,color:{red:0,green:0,blue:0}};
+          function bx(r0,r1,c1){return {updateBorders:{range:{sheetId:sid,startRowIndex:r0,endRowIndex:r1,startColumnIndex:0,endColumnIndex:c1},top:k,bottom:k,left:k,right:k,innerHorizontal:k,innerVertical:k}};}
+          function bd(r){return {repeatCell:{range:{sheetId:sid,startRowIndex:r,endRowIndex:r+1,startColumnIndex:0,endColumnIndex:5},cell:{userEnteredFormat:{textFormat:{bold:true}}},fields:'userEnteredFormat.textFormat.bold'}};}
+          return post('https://sheets.googleapis.com/v4/spreadsheets/'+sh.spreadsheetId+':batchUpdate',{requests:[bx(0,tr-3,5),bx(tr-3,tr-1,5),bx(tr-1,tr,2),bd(0),bd(tr-3)]},t).catch(function(){}).then(function(){return sh.spreadsheetId;});
+        });
       });
   }
   function saveXlsx(label,ex,sm){
@@ -382,6 +388,7 @@ body.kpOpen #home{padding-bottom:350px}
 })();
 </script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault();});});document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});</script>
 <script>if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});</script>
 </body>
 </html>
