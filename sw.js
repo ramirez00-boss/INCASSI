@@ -1,4 +1,4 @@
-const CACHE = 'incassi-v7';
+const CACHE = 'incassi-v9';
 const LOCAL = ['./', './index.html', './manifest.json', './icona.png'];
 const SHEETJS = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
 

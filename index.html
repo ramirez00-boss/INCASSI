@@ -67,6 +67,9 @@ h2{font-size:16px;margin:20px 0 4px}
 #kp .kadd{grid-column:1/-1;background:var(--col,var(--c0));color:#fff;font-size:18px;font-weight:700}
 body.kpOpen #home{padding-bottom:350px}
 html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
+.micBtn{flex:none;width:54px;border:2px solid var(--line);background:var(--bg);border-radius:12px;font-size:22px;color:var(--ink)}
+.micBtn.on{background:var(--danger);border-color:var(--danger);color:#fff;animation:mp 1.2s infinite}
+@keyframes mp{50%{opacity:.6}}
 </style>
 </head>
 <body>
@@ -82,9 +85,11 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
     <label for="amt" id="lbl">Importo per</label>
     <div class="row">
       <input id="amt" inputmode="none" placeholder="0,00" autocomplete="off">
+      <button id="mic" class="micBtn" aria-label="Inserimento vocale" aria-pressed="false">🎤</button>
       <button id="add" disabled>Aggiungi</button>
     </div>
   </div>
+  <p class="note" id="vst"></p>
   <h2>Incassi di oggi</h2>
   <ul class="list" id="list"></ul>
   <div class="foot"><button class="link danger" id="reset">Azzera giornata</button><button class="closeBtn" id="close">Chiudi giornata</button></div>
@@ -384,6 +389,121 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
     a.dispatchEvent(new Event('input',{bubbles:true}));
   });
   document.addEventListener('click',function(e){if(kp.hidden)return;if(e.target.closest('#kp,#amt,.cat,#add'))return;hideKp();});
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,listening=false;
+  var U={zero:0,uno:1,una:1,un:1,due:2,tre:3,quattro:4,cinque:5,sei:6,sette:7,otto:8,nove:9,dieci:10,undici:11,dodici:12,tredici:13,quattordici:14,quindici:15,sedici:16,diciassette:17,diciotto:18,diciannove:19};
+  var T={venti:20,trenta:30,quaranta:40,cinquanta:50,sessanta:60,settanta:70,ottanta:80,novanta:90};
+  function w2n(w){
+    if(U[w]!=null)return U[w];
+    for(var key in T){
+      var st=key.slice(0,-1),rest=null;
+      if(w.indexOf(key)===0)rest=w.slice(key.length);else if(w.indexOf(st)===0)rest=w.slice(st.length);
+      if(rest!==null){if(rest==='')return T[key];if(U[rest]!=null&&U[rest]>=1&&U[rest]<=9)return T[key]+U[rest];}
+    }
+    return null;
+  }
+  function takeNum(ws,i){
+    var total=0,cur=0,got=false;
+    for(;i<ws.length;i++){
+      var w=ws[i],n,m;
+      if(w==='mille'){total+=(cur||1)*1000;cur=0;got=true;continue;}
+      m=w.match(/^(.+)mila$/);
+      if(m&&w2n(m[1])!=null){total+=w2n(m[1])*1000;cur=0;got=true;continue;}
+      m=w.match(/^((?:due|tre|quattro|cinque|sei|sette|otto|nove)?)cento(.*)$/);
+      if(m){
+        var rest=m[2],add=0;
+        if(rest){add=w2n(rest);if(add==null)break;}
+        cur+=(m[1]?w2n(m[1]):1)*100+add;got=true;continue;
+      }
+      n=w2n(w);if(n==null)break;
+      cur+=n;got=true;
+    }
+    return got?{n:total+cur,next:i}:null;
+  }
+  function parseAmount(t){
+    t=t.replace(/\u20ac/g,' euro ').replace(/\b(?:euro|euri)\s+e\b/g,' e ').replace(/\beuro\b|\beuri\b/g,' e ').replace(/,/g,'.').replace(/\s+/g,' ');
+    var m;
+    if(/\d/.test(t)){
+      m=t.match(/(\d+)\.(\d{1,2})\b/);if(m)return parseFloat(m[1]+'.'+m[2]);
+      m=t.match(/(\d+)\s*e\s*(\d{1,2})\b/);if(m)return parseFloat(m[1]+'.'+('0'+m[2]).slice(-2));
+      m=t.match(/\d+/);return m?parseFloat(m[0]):0;
+    }
+    var ws=t.replace(/[^a-z\u00e0-\u00ff ]/g,' ').split(' ').filter(Boolean),first=null,i;
+    for(i=0;i<ws.length;i++){first=takeNum(ws,i);if(first)break;}
+    if(!first)return 0;
+    var amt=first.n,j=first.next;
+    if(ws[j]==='e'||ws[j]==='virgola'){
+      var r2=takeNum(ws,j+1);
+      if(r2&&r2.n<100)amt+=(ws[j]==='e'||r2.n>=10)?r2.n/100:r2.n/10;
+      else if(r2&&ws[j]==='e'&&first.n>=1000)amt+=r2.n;
+    }
+    return Math.round(amt*100)/100;
+  }
+  function detectCat(t){
+    var defs=[[0,/\b(cash|contanti|contante)\b/],[1,/\bapp(licazione)?\b|\bv(?:ou|au)ch?er\b/],[2,/\b(carte|carta|cc)\b|\bc\s?c\b/],[3,/\buber\b|\bu\s?b\b/]];
+    var best=null,pos=1e9;
+    defs.forEach(function(d){var m=d[1].exec(t);if(m&&m.index<pos){pos=m.index;best=d[0];}});
+    return best;
+  }
+  function fmtAmt(a){return (Math.round(a*100)%100===0)?String(Math.round(a)):a.toFixed(2).replace('.',',');}
+  function vsay(t){$('vst').textContent=t;}
+  function setMic(){var b=$('mic');b.classList.toggle('on',listening);b.setAttribute('aria-pressed',String(listening));}
+  function stopVoice(){try{if(rec)rec.stop();}catch(e){}listening=false;setMic();}
+  function handleVoice(text){
+    var t=text.toLowerCase(),ci=detectCat(t);
+    if(ci!==null){sel=ci;render();}
+    var a=parseAmount(t);
+    if(a>0){$('amt').value=fmtAmt(a);$('amt').dispatchEvent(new Event('input',{bubbles:true}));}
+    var conf=/\b(fatto|esegui|inserisci|conferma|aggiungi)\b/.test(t),cur=parse($('amt').value);
+    var desc=state.names[sel]+' '+(cur>0?eur(cur):'(importo non capito)');
+    if(conf&&cur>0){add();vsay('Aggiunto: '+desc+'.');stopVoice();}
+    else vsay('Ho capito: '+desc+(cur>0?'. Di\u2019 \u201cconferma\u201d o tocca Aggiungi.':'.'));
+  }
+  function startVoice(){
+    if(!SR){vsay('Il riconoscimento vocale non \u00e8 disponibile in questo browser.');return;}
+    if(listening){stopVoice();vsay('');return;}
+    hideKp();
+    rec=new SR();rec.lang='it-IT';rec.continuous=true;rec.interimResults=true;
+    rec.onresult=function(e){
+      var interim='';
+      for(var i=e.resultIndex;i<e.results.length;i++){
+        var tr=e.results[i][0].transcript;
+        if(e.results[i].isFinal)handleVoice(tr);else interim+=tr;
+      }
+      if(interim)vsay('\u2026'+interim);
+    };
+    rec.onerror=function(e){
+      listening=false;setMic();
+      vsay((e.error==='not-allowed'||e.error==='service-not-allowed')?'Microfono non consentito: attivalo nelle impostazioni del browser.':e.error==='no-speech'?'Non ho sentito nulla.':'Riconoscimento vocale non riuscito ('+e.error+').');
+    };
+    rec.onend=function(){listening=false;setMic();};
+    try{rec.start();listening=true;setMic();vsay('Parla: ad esempio \u201ccontanti dodici e cinquanta, conferma\u201d.');}
+    catch(err){vsay('Non riesco ad avviare il microfono.');}
+  }
+  $('mic').addEventListener('click',startVoice);
+  // Inserimento da Siri / Comandi rapidi: ?voce=114%20carte (&ok=1 per aggiungere subito)
+  (function(){
+    var q;try{q=new URLSearchParams(location.search);}catch(e){return;}
+    var v=q.get('voce');if(!v)return;
+    var ok=q.get('ok')==='1';
+    try{history.replaceState(null,'',location.pathname);}catch(e){}
+    var t=v.toLowerCase(),ci=detectCat(t),a=parseAmount(t),c=(ci!==null?ci:sel);
+    var box=document.createElement('div');box.className='sum';box.style.marginBottom='12px';
+    var home=$('home');home.insertBefore(box,home.children[1]||null);
+    function addEntry(){
+      state.entries.push({id:Date.now()+Math.random(),c:c,a:a,t:Date.now()});
+      save();render();
+    }
+    if(!(a>0)){box.textContent='Non ho capito l\u2019importo di \u201c'+v+'\u201d. Inseriscilo a mano o con il microfono.';return;}
+    var desc=state.names[c]+' '+eur(a);
+    if(ok){addEntry();box.textContent='Aggiunto: '+desc+'.';return;}
+    sel=c;render();
+    var p=document.createElement('div');p.textContent='Siri: '+desc+'. Confermi?';p.style.fontWeight='600';
+    var b1=document.createElement('button');b1.className='closeBtn';b1.textContent='Conferma';b1.style.marginTop='8px';
+    var b2=document.createElement('button');b2.className='link';b2.textContent='Annulla';b2.style.marginLeft='12px';
+    b1.addEventListener('click',function(){addEntry();box.textContent='Aggiunto: '+desc+'.';});
+    b2.addEventListener('click',function(){box.remove();});
+    box.appendChild(p);box.appendChild(b1);box.appendChild(b2);
+  })();
   render();
 })();
 </script>
