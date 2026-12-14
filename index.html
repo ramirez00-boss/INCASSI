@@ -73,6 +73,9 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 #vst{font-size:22px;font-weight:700;color:var(--ink);min-height:30px;margin:8px 0}
 .opt{display:flex;gap:12px;align-items:center;font-size:18px;margin:14px 0}
 .opt input{width:26px;height:26px}
+#add{width:150px;flex:none;font-size:18px}
+.micWide{width:100%;height:96px;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:14px;font:inherit;font-size:20px;font-weight:600;border-radius:16px}
+.micWide .micIco{font-size:52px;line-height:1}
 </style>
 </head>
 <body>
@@ -88,9 +91,9 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
     <label for="amt" id="lbl">Importo per</label>
     <div class="row">
       <input id="amt" inputmode="none" placeholder="0,00" autocomplete="off">
-      <button id="mic" class="micBtn" aria-label="Inserimento vocale" aria-pressed="false">🎤</button>
       <button id="add" disabled>Aggiungi</button>
     </div>
+    <button id="mic" class="micBtn micWide" aria-label="Inserimento vocale" aria-pressed="false"><span class="micIco">🎤</span><span id="micTxt">Tocca e parla</span></button>
   </div>
   <p class="note" id="vst"></p>
   <h2>Incassi di oggi</h2>
@@ -110,6 +113,8 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
   <h2>Opzioni</h2>
   <label class="opt"><input type="checkbox" id="optSpeak"> Leggi a voce quello che ho capito</label>
   <p class="note">Usa la voce del telefono. Dopo la lettura il microfono resta spento: per confermare tocca Aggiungi, oppure tocca il microfono e di’ “conferma”.</p>
+  <button class="closeBtn" id="optTest">Prova voce</button>
+  <p class="note" id="optTestSt"></p>
   <div class="foot"><button class="link" id="oBack">Indietro</button><span></span></div>
 </main>
 <div id="kp" hidden><div class="kg">
@@ -459,10 +464,10 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
     return best;
   }
   function fmtAmt(a){return (Math.round(a*100)%100===0)?String(Math.round(a)):a.toFixed(2).replace('.',',');}
-  var idleT=null,IDLE_MS=6000,CONF=/\b(fatto|esegui|inserisci|conferma|aggiungi|ok|okay)\b/;
+  var idleT=null,IDLE_MS=6000,CONF=/\b(fatto|esegui|inserisci|conferma|aggiungi|ok|okay)\b/,lastDesc='';
   var SPOKEN=['contanti','app','carte','Uber'];
   function vsay(t){$('vst').textContent=t;}
-  function setMic(){var b=$('mic');b.classList.toggle('on',listening);b.setAttribute('aria-pressed',String(listening));}
+  function setMic(){var b=$('mic'),l=$('micTxt');b.classList.toggle('on',listening);b.setAttribute('aria-pressed',String(listening));if(l)l.textContent=listening?'Sto ascoltando\u2026':'Tocca e parla';}
   function clearIdle(){if(idleT){clearTimeout(idleT);idleT=null;}}
   function stopVoice(abort){
     clearIdle();var r=rec;rec=null;listening=false;setMic();
@@ -472,17 +477,33 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
     clearIdle();
     idleT=setTimeout(function(){
       stopVoice(true);
+      if(lastDesc&&parse($('amt').value)>0){vsay('Ho capito: '+lastDesc+' \u2014 microfono spento. Tocca Aggiungi per confermare.');return;}
       var cur=$('vst').textContent;
       if(!cur||cur.indexOf('Parla')===0||cur.indexOf('\u2026')===0)vsay('Microfono spento.');
     },IDLE_MS);
   }
-  function speak(text){
+  // Prepara la voce con un tocco dell'utente (iPhone la blocca se parte da sola)
+  function unlockSpeech(){
     try{
       if(!window.speechSynthesis)return;
-      speechSynthesis.cancel();
-      var u=new SpeechSynthesisUtterance(text);u.lang='it-IT';
+      if(speechSynthesis.speaking)speechSynthesis.cancel();
+      var u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='it-IT';
       speechSynthesis.speak(u);
     }catch(e){}
+  }
+  function speak(text,onDone,onStart,onErr){
+    var done=false;
+    function fin(){if(done)return;done=true;if(onDone)onDone();}
+    try{
+      if(!window.speechSynthesis){if(onErr)onErr('non supportata');fin();return;}
+      if(speechSynthesis.speaking)speechSynthesis.cancel();
+      var u=new SpeechSynthesisUtterance(text);u.lang='it-IT';
+      u.onstart=function(){if(onStart)onStart();};
+      u.onend=fin;
+      u.onerror=function(e){if(onErr)onErr((e&&e.error)||'errore');fin();};
+      speechSynthesis.speak(u);
+      setTimeout(fin,5500);
+    }catch(e){if(onErr)onErr('errore');fin();}
   }
   function handleVoice(text){
     var t=text.toLowerCase(),ci=detectCat(t);
@@ -493,26 +514,39 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
     var desc=state.names[sel]+' '+(cur>0?eur(cur):'(importo non capito)');
     var say=SPOKEN[sel]+(cur>0?' '+fmtAmt(cur).replace(',',' e ')+' euro':'');
     if(conf&&cur>0){
-      stopVoice(true);
-      add();
+      stopVoice(true);add();lastDesc='';
       vsay('Aggiunto: '+desc);
-      if(state.speak)speak('Aggiunto '+say);
+      if(state.speak)setTimeout(function(){speak('Aggiunto '+say);},400);
       return;
     }
     if(cur>0){
-      vsay('Ho capito: '+desc);
+      lastDesc=desc;
       if(state.speak){
         stopVoice(true);
-        speak('Ho capito '+say);
-        vsay('Ho capito: '+desc+'. Tocca Aggiungi, oppure tocca il microfono e di\u2019 \u201cconferma\u201d.');
-      }else{armIdle();}
+        vsay('Ho capito: '+desc);
+        setTimeout(function(){
+          speak('Ho capito '+say,function(){
+            if(parse($('amt').value)>0&&!listening)startVoice(true);
+          });
+        },500);
+      }else{
+        vsay('Ho capito: '+desc+' \u2014 di\u2019 \u201cconferma\u201d o tocca Aggiungi.');
+        armIdle();
+      }
     }else{vsay('Ho capito: '+desc);armIdle();}
   }
-  function startVoice(){
-    if(!SR){vsay('Il riconoscimento vocale non \u00e8 disponibile in questo browser.');return;}
-    if(listening){stopVoice(true);vsay('');return;}
-    hideKp();
-    try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}
+  function startVoice(auto){
+    auto=(auto===true);
+    if(!SR){if(!auto)vsay('Il riconoscimento vocale non \u00e8 disponibile in questo browser.');return;}
+    if(!auto){
+      if(listening){stopVoice(true);vsay('');return;}
+      hideKp();lastDesc='';
+      if(state.speak)unlockSpeech();
+    }else if(listening){return;}
+    function pendingHint(){
+      if(lastDesc&&parse($('amt').value)>0){vsay('Ho capito: '+lastDesc+' \u2014 tocca \uD83C\uDFA4 per confermare a voce, oppure tocca Aggiungi.');return true;}
+      return false;
+    }
     var me=new SR();rec=me;me.lang='it-IT';me.continuous=true;me.interimResults=true;
     me.onresult=function(e){
       if(rec!==me)return;
@@ -528,11 +562,18 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
     me.onerror=function(e){
       if(rec!==me)return;
       stopVoice(true);
+      if(auto&&pendingHint())return;
       vsay((e.error==='not-allowed'||e.error==='service-not-allowed')?'Microfono non consentito: attivalo nelle impostazioni del browser.':e.error==='no-speech'?'Non ho sentito nulla.':'Riconoscimento vocale non riuscito ('+e.error+').');
     };
     me.onend=function(){if(rec===me){rec=null;listening=false;setMic();clearIdle();}};
-    try{me.start();listening=true;setMic();armIdle();vsay('Parla: ad esempio \u201ccontanti dodici e cinquanta, ok\u201d.');}
-    catch(err){rec=null;listening=false;setMic();vsay('Non riesco ad avviare il microfono.');}
+    try{
+      me.start();listening=true;setMic();armIdle();
+      if(auto)vsay('Ho capito: '+lastDesc+' \u2014 di\u2019 \u201cconferma\u201d o tocca Aggiungi.');
+      else vsay('Parla: ad esempio \u201ccontanti dodici e cinquanta, ok\u201d.');
+    }catch(err){
+      rec=null;listening=false;setMic();
+      if(!(auto&&pendingHint()))vsay('Non riesco ad avviare il microfono.');
+    }
   }
   document.addEventListener('visibilitychange',function(){if(document.hidden)stopVoice(true);});
   window.addEventListener('pagehide',function(){stopVoice(true);});
@@ -540,6 +581,14 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
   $('goOpt').addEventListener('click',function(){$('optSpeak').checked=!!state.speak;showView('opt');});
   $('oBack').addEventListener('click',function(){showView('home');});
   $('optSpeak').addEventListener('change',function(){state.speak=this.checked;save();});
+  $('optTest').addEventListener('click',function(){
+    var st=$('optTestSt'),started=false,failed=false;
+    st.textContent='Provo a parlare\u2026';
+    speak('Prova voce. Se senti questa frase, la lettura funziona.',
+      function(){if(failed)return;st.textContent=started?'Fatto. Se hai sentito la frase, la lettura funziona.':'Non ho sentito partire la voce. Controlla il tasto del silenzioso e il volume, poi riprova.';},
+      function(){started=true;st.textContent='Sto parlando\u2026';},
+      function(err){failed=true;st.textContent='La voce non parte ('+err+').';});
+  });
   render();
 })();
 </script>
