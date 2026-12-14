@@ -67,9 +67,12 @@ h2{font-size:16px;margin:20px 0 4px}
 #kp .kadd{grid-column:1/-1;background:var(--col,var(--c0));color:#fff;font-size:18px;font-weight:700}
 body.kpOpen #home{padding-bottom:350px}
 html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
-.micBtn{flex:none;width:54px;border:2px solid var(--line);background:var(--bg);border-radius:12px;font-size:22px;color:var(--ink)}
+.micBtn{flex:none;width:78px;border:2px solid var(--line);background:var(--bg);border-radius:14px;font-size:38px;color:var(--ink)}
 .micBtn.on{background:var(--danger);border-color:var(--danger);color:#fff;animation:mp 1.2s infinite}
 @keyframes mp{50%{opacity:.6}}
+#vst{font-size:22px;font-weight:700;color:var(--ink);min-height:30px;margin:8px 0}
+.opt{display:flex;gap:12px;align-items:center;font-size:18px;margin:14px 0}
+.opt input{width:26px;height:26px}
 </style>
 </head>
 <body>
@@ -79,7 +82,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
     <button class="link" id="edit">Modifica nomi</button>
   </div>
   <div class="gbar"><span id="gst">Google Drive non collegato</span><button class="link" id="gbtn">Accedi con Google</button></div>
-  <div class="nav"><button class="link" id="goEdit">Modifica</button></div>
+  <div class="nav"><button class="link" id="goEdit">Modifica</button><button class="link" id="goOpt">Opzioni</button></div>
   <div class="grid" id="cats"></div>
   <div class="entry" id="entryBox">
     <label for="amt" id="lbl">Importo per</label>
@@ -102,6 +105,12 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
   <h2>Modifica incassi di oggi</h2>
   <ul class="list edl" id="dList"></ul>
   <div class="foot"><button class="link" id="dBack">Indietro</button><button class="closeBtn" id="dSave">Salva</button></div>
+</main>
+<main id="pOpt" hidden>
+  <h2>Opzioni</h2>
+  <label class="opt"><input type="checkbox" id="optSpeak"> Leggi a voce quello che ho capito</label>
+  <p class="note">Usa la voce del telefono. Dopo la lettura il microfono resta spento: per confermare tocca Aggiungi, oppure tocca il microfono e di’ “conferma”.</p>
+  <div class="foot"><button class="link" id="oBack">Indietro</button><span></span></div>
 </main>
 <div id="kp" hidden><div class="kg">
 <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
@@ -351,7 +360,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
     });
   }
   var draft=[];
-  function showView(v){hideKp();$('home').hidden=v!=='home';$('pEdit').hidden=v!=='edit';window.scrollTo(0,0);}
+  function showView(v){hideKp();$('home').hidden=v!=='home';$('pEdit').hidden=v!=='edit';$('pOpt').hidden=v!=='opt';window.scrollTo(0,0);}
   function renderDraft(){
     var ul=$('dList');ul.innerHTML='';
     if(!draft.length){var em=document.createElement('li');em.className='empty';em.textContent='Nessun incasso da correggere.';ul.appendChild(em);return;}
@@ -439,71 +448,98 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
     return Math.round(amt*100)/100;
   }
   function detectCat(t){
-    var defs=[[0,/\b(cash|contanti|contante)\b/],[1,/\bapp(licazione)?\b|\bv(?:ou|au)ch?er\b/],[2,/\b(carte|carta|cc)\b|\bc\s?c\b/],[3,/\buber\b|\bu\s?b\b/]];
+    var defs=[
+      [0,/\b(cash|contanti|contante|denaro|soldi|piccioli)\b/],
+      [1,/\bapp(licazione)?\b|\bv(?:ou|au)ch?er\b|\bbuoni\b|\bbuono\b|\bvip\s?card\b/],
+      [2,/\b(carte|carta|cc)\b|\bc\s?c\b/],
+      [3,/\buber\b|\bu\s?b\b/]
+    ];
     var best=null,pos=1e9;
     defs.forEach(function(d){var m=d[1].exec(t);if(m&&m.index<pos){pos=m.index;best=d[0];}});
     return best;
   }
   function fmtAmt(a){return (Math.round(a*100)%100===0)?String(Math.round(a)):a.toFixed(2).replace('.',',');}
+  var idleT=null,IDLE_MS=6000,CONF=/\b(fatto|esegui|inserisci|conferma|aggiungi|ok|okay)\b/;
+  var SPOKEN=['contanti','app','carte','Uber'];
   function vsay(t){$('vst').textContent=t;}
   function setMic(){var b=$('mic');b.classList.toggle('on',listening);b.setAttribute('aria-pressed',String(listening));}
-  function stopVoice(){try{if(rec)rec.stop();}catch(e){}listening=false;setMic();}
+  function clearIdle(){if(idleT){clearTimeout(idleT);idleT=null;}}
+  function stopVoice(abort){
+    clearIdle();var r=rec;rec=null;listening=false;setMic();
+    try{if(r){if(abort)r.abort();else r.stop();}}catch(e){}
+  }
+  function armIdle(){
+    clearIdle();
+    idleT=setTimeout(function(){
+      stopVoice(true);
+      var cur=$('vst').textContent;
+      if(!cur||cur.indexOf('Parla')===0||cur.indexOf('\u2026')===0)vsay('Microfono spento.');
+    },IDLE_MS);
+  }
+  function speak(text){
+    try{
+      if(!window.speechSynthesis)return;
+      speechSynthesis.cancel();
+      var u=new SpeechSynthesisUtterance(text);u.lang='it-IT';
+      speechSynthesis.speak(u);
+    }catch(e){}
+  }
   function handleVoice(text){
     var t=text.toLowerCase(),ci=detectCat(t);
     if(ci!==null){sel=ci;render();}
     var a=parseAmount(t);
     if(a>0){$('amt').value=fmtAmt(a);$('amt').dispatchEvent(new Event('input',{bubbles:true}));}
-    var conf=/\b(fatto|esegui|inserisci|conferma|aggiungi)\b/.test(t),cur=parse($('amt').value);
+    var conf=CONF.test(t),cur=parse($('amt').value);
     var desc=state.names[sel]+' '+(cur>0?eur(cur):'(importo non capito)');
-    if(conf&&cur>0){add();vsay('Aggiunto: '+desc+'.');stopVoice();}
-    else vsay('Ho capito: '+desc+(cur>0?'. Di\u2019 \u201cconferma\u201d o tocca Aggiungi.':'.'));
+    var say=SPOKEN[sel]+(cur>0?' '+fmtAmt(cur).replace(',',' e ')+' euro':'');
+    if(conf&&cur>0){
+      stopVoice(true);
+      add();
+      vsay('Aggiunto: '+desc);
+      if(state.speak)speak('Aggiunto '+say);
+      return;
+    }
+    if(cur>0){
+      vsay('Ho capito: '+desc);
+      if(state.speak){
+        stopVoice(true);
+        speak('Ho capito '+say);
+        vsay('Ho capito: '+desc+'. Tocca Aggiungi, oppure tocca il microfono e di\u2019 \u201cconferma\u201d.');
+      }else{armIdle();}
+    }else{vsay('Ho capito: '+desc);armIdle();}
   }
   function startVoice(){
     if(!SR){vsay('Il riconoscimento vocale non \u00e8 disponibile in questo browser.');return;}
-    if(listening){stopVoice();vsay('');return;}
+    if(listening){stopVoice(true);vsay('');return;}
     hideKp();
-    rec=new SR();rec.lang='it-IT';rec.continuous=true;rec.interimResults=true;
-    rec.onresult=function(e){
+    try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}
+    var me=new SR();rec=me;me.lang='it-IT';me.continuous=true;me.interimResults=true;
+    me.onresult=function(e){
+      if(rec!==me)return;
+      armIdle();
       var interim='';
       for(var i=e.resultIndex;i<e.results.length;i++){
+        if(rec!==me)break;
         var tr=e.results[i][0].transcript;
         if(e.results[i].isFinal)handleVoice(tr);else interim+=tr;
       }
-      if(interim)vsay('\u2026'+interim);
+      if(interim&&rec===me)vsay('\u2026'+interim);
     };
-    rec.onerror=function(e){
-      listening=false;setMic();
+    me.onerror=function(e){
+      if(rec!==me)return;
+      stopVoice(true);
       vsay((e.error==='not-allowed'||e.error==='service-not-allowed')?'Microfono non consentito: attivalo nelle impostazioni del browser.':e.error==='no-speech'?'Non ho sentito nulla.':'Riconoscimento vocale non riuscito ('+e.error+').');
     };
-    rec.onend=function(){listening=false;setMic();};
-    try{rec.start();listening=true;setMic();vsay('Parla: ad esempio \u201ccontanti dodici e cinquanta, conferma\u201d.');}
-    catch(err){vsay('Non riesco ad avviare il microfono.');}
+    me.onend=function(){if(rec===me){rec=null;listening=false;setMic();clearIdle();}};
+    try{me.start();listening=true;setMic();armIdle();vsay('Parla: ad esempio \u201ccontanti dodici e cinquanta, ok\u201d.');}
+    catch(err){rec=null;listening=false;setMic();vsay('Non riesco ad avviare il microfono.');}
   }
+  document.addEventListener('visibilitychange',function(){if(document.hidden)stopVoice(true);});
+  window.addEventListener('pagehide',function(){stopVoice(true);});
   $('mic').addEventListener('click',startVoice);
-  // Inserimento da Siri / Comandi rapidi: ?voce=114%20carte (&ok=1 per aggiungere subito)
-  (function(){
-    var q;try{q=new URLSearchParams(location.search);}catch(e){return;}
-    var v=q.get('voce');if(!v)return;
-    var ok=q.get('ok')==='1';
-    try{history.replaceState(null,'',location.pathname);}catch(e){}
-    var t=v.toLowerCase(),ci=detectCat(t),a=parseAmount(t),c=(ci!==null?ci:sel);
-    var box=document.createElement('div');box.className='sum';box.style.marginBottom='12px';
-    var home=$('home');home.insertBefore(box,home.children[1]||null);
-    function addEntry(){
-      state.entries.push({id:Date.now()+Math.random(),c:c,a:a,t:Date.now()});
-      save();render();
-    }
-    if(!(a>0)){box.textContent='Non ho capito l\u2019importo di \u201c'+v+'\u201d. Inseriscilo a mano o con il microfono.';return;}
-    var desc=state.names[c]+' '+eur(a);
-    if(ok){addEntry();box.textContent='Aggiunto: '+desc+'.';return;}
-    sel=c;render();
-    var p=document.createElement('div');p.textContent='Siri: '+desc+'. Confermi?';p.style.fontWeight='600';
-    var b1=document.createElement('button');b1.className='closeBtn';b1.textContent='Conferma';b1.style.marginTop='8px';
-    var b2=document.createElement('button');b2.className='link';b2.textContent='Annulla';b2.style.marginLeft='12px';
-    b1.addEventListener('click',function(){addEntry();box.textContent='Aggiunto: '+desc+'.';});
-    b2.addEventListener('click',function(){box.remove();});
-    box.appendChild(p);box.appendChild(b1);box.appendChild(b2);
-  })();
+  $('goOpt').addEventListener('click',function(){$('optSpeak').checked=!!state.speak;showView('opt');});
+  $('oBack').addEventListener('click',function(){showView('home');});
+  $('optSpeak').addEventListener('change',function(){state.speak=this.checked;save();});
   render();
 })();
 </script>
