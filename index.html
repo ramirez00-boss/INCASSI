@@ -621,43 +621,56 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
     var rowNum=5+dayNum;
     function expr(arr){
       if(!arr||!arr.length)return '';
-      if(arr.length===1)return Number(arr[0]);
-      return '='+arr.map(function(x){return Number(x);}).join('+');
+      var nums=arr.map(function(x){return Number(x);}).filter(function(n){return isFinite(n)&&n!==0;});
+      if(!nums.length)return '';
+      if(nums.length===1)return nums[0];
+      return '='+nums.join('+');
     }
     var startCol=(sec==='MAS')?'H':'B';
     var endCol=(sec==='MAS')?'L':'F';
     var range='Inserimento!'+startCol+rowNum+':'+endCol+rowNum;
+
+    function normCell(val){
+      if(val===undefined||val===null)return '';
+      var s=String(val).trim();
+      if(!s)return '';
+      if(s.charAt(0)==='=')s=s.slice(1).trim();
+      return s;
+    }
 
     return gj('https://sheets.googleapis.com/v4/spreadsheets/'+sheetId+'/values/'+encodeURIComponent(range)+'?renderOption=FORMULA',{},t)
       .then(function(cur){
         var existing=(cur.values&&cur.values[0])?cur.values[0]:[];
         var out=[];
         for(var i=0;i<4;i++){
-          var prev=existing[i];
+          var pStr=normCell(existing[i]);
           var addE=expr(cols[i]);
-          if(!addE){
-            out.push(prev!==undefined?prev:'');
-          }else if(prev!==undefined&&prev!==''&&prev!==null){
-            var pStr=String(prev).trim();
-            var aStr=String(addE).trim();
-            if(pStr.charAt(0)==='=')pStr=pStr.slice(1);
-            if(aStr.charAt(0)==='=')aStr=aStr.slice(1);
-            out.push('='+pStr+'+'+aStr);
+          if(addE===undefined||addE===''){
+            out.push(pStr?('=' + pStr):'');
           }else{
-            out.push(addE);
+            var aStr=normCell(addE);
+            if(!aStr){
+              out.push(pStr?('=' + pStr):'');
+            }else if(pStr){
+              out.push('='+pStr+'+'+aStr);
+            }else if(typeof addE==='number'){
+              out.push(addE);
+            }else{
+              out.push('='+aStr);
+            }
           }
         }
-        var prevQt=existing[4];
+        var pqStr=normCell(existing[4]);
         var addQt=(cols[3]&&cols[3].length)?cols[3].length:0;
         if(!addQt){
-          out.push(prevQt!==undefined?prev:'');
-        }else if(prevQt!==undefined&&prevQt!==''&&prevQt!==null){
-          var pqStr=String(prevQt).trim();
-          if(pqStr.charAt(0)==='=')pqStr=pqStr.slice(1);
+          out.push(pqStr?('=' + pqStr):'');
+        }else if(pqStr){
           out.push('='+pqStr+'+'+addQt);
         }else{
           out.push(addQt);
         }
+        var hasAny=out.some(function(v){return v!==''&&v!==null&&v!==undefined;});
+        if(!hasAny)return Promise.resolve({});
         return post('https://sheets.googleapis.com/v4/spreadsheets/'+sheetId+'/values:batchUpdate',{
           valueInputOption:'USER_ENTERED',
           data:[{range:range,values:[out]}]
