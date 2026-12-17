@@ -438,7 +438,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
       rows[c0+2][5]='Km Totali :';
       rows[c0+3][5]=' K. D. :';
       rows[c0+6][5]='CONSUMI/gg';
-      rows[c0+7][5]='=IFERROR(P'+totRow+'/G'+(chsRow+11)+';0)';
+      rows[c0+7][5]='=IFERROR(P'+totRow+'/G'+(chsRow+11)+',0)';
       rows[c0+9][5]='NETTO UB';
       rows[c0+9][6]='=-SUM(E6:E'+lastDataRow+')/100*7+SUM(E6:E'+lastDataRow+')';
       rows[c0+10][5]='APP + UB';
@@ -449,7 +449,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
       rows[c0+11][7]='TOTALE';
       rows[c0+11][8]='=G'+(chsRow+10)+'+I'+(chsRow+10);
       rows[c0+12][5]='Media :';
-      rows[c0+12][6]='=IFERROR(G'+totRow+'/G'+(chsRow+11)+';0)';
+      rows[c0+12][6]='=IFERROR(G'+totRow+'/G'+(chsRow+11)+',0)';
       rows[c0+15][5]='Incasso :';
       rows[c0+15][6]='=G'+totRow;
       rows[c0+16][5]='Utile:';
@@ -458,7 +458,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
       rows[c0+2][11]='Km Totali :';
       rows[c0+3][11]=' K. D. :';
       rows[c0+6][11]='CONSUMI/gg';
-      rows[c0+7][11]='=IFERROR(Q'+totRow+'/M'+(chsRow+11)+';0)';
+      rows[c0+7][11]='=IFERROR(Q'+totRow+'/M'+(chsRow+11)+',0)';
       rows[c0+9][11]='NETTO UB';
       rows[c0+9][12]='=-SUM(K6:K'+lastDataRow+')/100*7+SUM(K6:K'+lastDataRow+')';
       rows[c0+10][11]='APP + UB';
@@ -469,7 +469,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
       rows[c0+11][13]='TOTALE';
       rows[c0+11][14]='=M'+(chsRow+10)+'+O'+(chsRow+10);
       rows[c0+12][11]='Media :';
-      rows[c0+12][12]='=IFERROR(M'+totRow+'/M'+(chsRow+11)+';0)';
+      rows[c0+12][12]='=IFERROR(M'+totRow+'/M'+(chsRow+11)+',0)';
       rows[c0+15][11]='Incasso :';
       rows[c0+15][12]='=M'+totRow;
       rows[c0+16][11]='Utile:';
@@ -621,14 +621,14 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
     var rowNum=5+dayNum;
     function expr(arr){
       if(!arr||!arr.length)return '';
-      if(arr.length===1)return arr[0];
-      return '='+arr.map(function(x){return String(x).replace('.',',');}).join('+');
+      if(arr.length===1)return Number(arr[0]);
+      return '='+arr.map(function(x){return Number(x);}).join('+');
     }
     var startCol=(sec==='MAS')?'H':'B';
     var endCol=(sec==='MAS')?'L':'F';
     var range='Inserimento!'+startCol+rowNum+':'+endCol+rowNum;
 
-    return gj('https://sheets.googleapis.com/v4/spreadsheets/'+sheetId+'/values/'+encodeURIComponent(range)+'?valueInputOption=FORMULA',{},t)
+    return gj('https://sheets.googleapis.com/v4/spreadsheets/'+sheetId+'/values/'+encodeURIComponent(range)+'?renderOption=FORMULA',{},t)
       .then(function(cur){
         var existing=(cur.values&&cur.values[0])?cur.values[0]:[];
         var out=[];
@@ -641,9 +641,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
             var pStr=String(prev).trim();
             var aStr=String(addE).trim();
             if(pStr.charAt(0)==='=')pStr=pStr.slice(1);
-            else pStr=pStr.replace('.',',');
             if(aStr.charAt(0)==='=')aStr=aStr.slice(1);
-            else aStr=aStr.replace('.',',');
             out.push('='+pStr+'+'+aStr);
           }else{
             out.push(addE);
