@@ -51,17 +51,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 h2{font-size:16px;margin:20px 0 4px}
 [hidden]{display:none!important}
 .foot{align-items:center}
-.nav{display:flex;gap:10px;margin:0 0 12px;align-items:center;flex-wrap:wrap}
+.nav{display:flex;gap:10px;margin:0 0 12px}
 .nav .link{font-weight:600;color:var(--ink);padding:10px 16px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card);margin-left:auto}
-.seg button{border:0;background:none;padding:10px 14px;font-size:14px;font-weight:700;color:var(--mute)}
-.seg button[aria-pressed="true"].gar{background:#93C47D;color:#14213d}
-.seg button[aria-pressed="true"].mas{background:#F1C232;color:#14213d}
 .edl li select,.edl li input,#mail{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .edl li select{flex:1;min-width:0}.edl li input{width:110px;text-align:right}
 #mail{width:100%;margin-top:6px}.note{color:var(--mute);font-size:14px;min-height:20px}
 .closeBtn{background:var(--ink);color:var(--bg);border:0;border-radius:12px;padding:12px 18px;font-weight:700}
-.sum{margin-top:12px;padding:12px;border-radius:12px;background:var(--card);border:1px solid var(--line);line-height:1.5}
+.sum{margin-top:12px;padding:12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
 .gbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:14px}
 .gbar .link{font-weight:700;color:var(--c0)}
 #kp{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
@@ -77,9 +73,6 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 #vst{font-size:22px;font-weight:700;color:var(--ink);min-height:30px;margin:8px 0}
 .opt{display:flex;gap:12px;align-items:center;font-size:18px;margin:14px 0}
 .opt input{width:26px;height:26px}
-.optRow{display:flex;flex-direction:column;gap:6px;margin:16px 0}
-.optRow label{font-weight:600}
-.optRow input,.optRow select{font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 #add{width:150px;flex:none;font-size:18px}
 .micWide{width:100%;height:96px;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:14px;font:inherit;font-size:20px;font-weight:600;border-radius:16px}
 .micWide .micIco{font-size:52px;line-height:1}
@@ -92,14 +85,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
     <button class="link" id="edit">Modifica nomi</button>
   </div>
   <div class="gbar"><span id="gst">Google Drive non collegato</span><button class="link" id="gbtn">Accedi con Google</button></div>
-  <div class="nav">
-    <button class="link" id="goEdit">Modifica</button>
-    <button class="link" id="goOpt">Opzioni</button>
-    <div class="seg" role="group" aria-label="Utente / Colonna mensile">
-      <button type="button" id="secMas" class="mas" aria-pressed="true">MAS</button>
-      <button type="button" id="secGar" class="gar" aria-pressed="false">GAR</button>
-    </div>
-  </div>
+  <div class="nav"><button class="link" id="goEdit">Modifica</button><button class="link" id="goOpt">Opzioni</button></div>
   <div class="grid" id="cats"></div>
   <div class="entry" id="entryBox">
     <label for="amt" id="lbl">Importo per</label>
@@ -125,23 +111,6 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 </main>
 <main id="pOpt" hidden>
   <h2>Opzioni</h2>
-  <div class="optRow">
-    <label for="optSec">Utente / Colonna predefinita sul foglio mensile (mmaa V2)</label>
-    <select id="optSec">
-      <option value="MAS">MAS (ramirez00.omar@gmail.com - Giallo H:M)</option>
-      <option value="GAR">GAR (75chiaraluna@gmail.com - Verde B:G)</option>
-    </select>
-  </div>
-  <div class="optRow">
-    <label for="optShare">Condividi automaticamente il foglio mensile con (Editor)</label>
-    <input id="optShare" type="email" placeholder="es. 75chiaraluna@gmail.com">
-    <span class="note">Quando il foglio <strong>mmaa V2</strong> viene creato, viene condiviso con permessi di modifica a questa email.</span>
-  </div>
-  <div class="optRow">
-    <label for="optMonthId">ID o link foglio mensile esistente (opzionale)</label>
-    <input id="optMonthId" placeholder="Incolla link o ID se il file esiste già su Drive">
-    <span class="note">Se vuoto, l'app cerca (anche nei file condivisi) o crea il foglio <strong>mmaa V2</strong> (es. 1226 V2) su Google Drive.</span>
-  </div>
   <label class="opt"><input type="checkbox" id="optSpeak"> Leggi a voce quello che ho capito</label>
   <p class="note">Usa la voce del telefono. Dopo la lettura il microfono resta spento: per confermare tocca Aggiungi, oppure tocca il microfono e di’ “conferma”.</p>
   <button class="closeBtn" id="optTest">Prova voce</button>
@@ -159,31 +128,20 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 <script>
 (function(){
   var KEY='incassi-v2', COLORS=['--c0','--c1','--c2','--c3'];
-  var state={names:['CASH','APP','CdC','UB'],entries:[],section:'MAS',shareEmail:'75chiaraluna@gmail.com',monthIds:{}};
+  var state={names:['CASH','APP','CdC','UB'],entries:[]};
   var sel=0, editing=false, confirmReset=false;
   try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&p.names&&p.entries)state=p;}}catch(e){}
   if(!state.closed)state.closed=[];
-  if(!state.section)state.section='MAS';
-  if(state.shareEmail===undefined)state.shareEmail='75chiaraluna@gmail.com';
-  if(!state.monthIds)state.monthIds={};
   var TAB=String.fromCharCode(9), NL=String.fromCharCode(10);
   function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
   function eur(n){return n.toLocaleString('it-IT',{style:'currency',currency:'EUR'});}
+  function dayKey(t){var d=new Date(t);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();}
   function today(){return state.entries;}
   function col(i){return 'var('+COLORS[i]+')';}
   var $=function(id){return document.getElementById(id);};
   $('date').textContent=new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
 
-  function updateSectionUI(){
-    var isMas=(state.section==='MAS');
-    $('secMas').setAttribute('aria-pressed',String(isMas));
-    $('secGar').setAttribute('aria-pressed',String(!isMas));
-  }
-  $('secMas').addEventListener('click',function(){state.section='MAS';save();updateSectionUI();});
-  $('secGar').addEventListener('click',function(){state.section='GAR';save();updateSectionUI();});
-
   function render(){
-    updateSectionUI();
     var t=today(), sums=[0,0,0,0], tot=0;
     var od=t.length?Math.min.apply(null,t.map(function(e){return e.t;})):Date.now();
     $('date').textContent='Giornata del '+new Date(od).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
@@ -212,11 +170,9 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
     if(!t.length){var li=document.createElement('li');li.className='empty';li.textContent='Nessun incasso. Scegli una categoria e inserisci un importo.';ul.appendChild(li);}
     t.slice().reverse().forEach(function(e){
       var li=document.createElement('li');li.style.setProperty('--col',col(e.c));
-      var dObj=new Date(e.t);
-      var dTag=dObj.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})+' '+dObj.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
       li.innerHTML='<span class="dot"></span><span class="nm"></span><span class="tm"></span><span class="v"></span><button class="x" aria-label="Elimina incasso">×</button>';
       li.querySelector('.nm').textContent=state.names[e.c];
-      li.querySelector('.tm').textContent=dTag;
+      li.querySelector('.tm').textContent=new Date(e.t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
       li.querySelector('.v').textContent=eur(e.a);
       li.querySelector('.x').addEventListener('click',function(){state.entries=state.entries.filter(function(x){return x.id!==e.id;});save();render();});
       ul.appendChild(li);
@@ -259,7 +215,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
     c.slice().reverse().forEach(function(r){
       var li=document.createElement('li');
       li.innerHTML='<span class="nm"></span><span class="v"></span><button class="link cp">Copia riga</button><button class="x" aria-label="Elimina giornata">×</button>';
-      li.querySelector('.nm').textContent=r.date+(r.sec?' ('+r.sec+')':'');li.querySelector('.v').textContent=eur(r.tot);
+      li.querySelector('.nm').textContent=r.date;li.querySelector('.v').textContent=eur(r.tot);
       var cp=li.querySelector('.cp');cp.addEventListener('click',function(){copy(rowTsv(r),cp);});
       li.querySelector('.x').addEventListener('click',function(){state.closed=state.closed.filter(function(x){return x.id!==r.id;});save();render();});
       h.appendChild(li);
@@ -274,49 +230,43 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
     openD=new Date(Math.min.apply(null,t.map(function(e){return e.t;})));
     lastT=t.slice().sort(function(a,b){return a.t-b.t;});
     var label=openD.toLocaleDateString('it-IT');
-    var sec=state.section||'MAS';
-    var ex=state.closed.filter(function(r){return r.date===label&&r.sec===sec;})[0];
+    var ex=state.closed.filter(function(r){return r.date===label;})[0];
     if(ex){for(var i=0;i<4;i++)ex.s[i]=Math.round((ex.s[i]+s[i])*100)/100;}
-    else{ex={id:Date.now(),date:label,sec:sec,s:s.map(function(v){return Math.round(v*100)/100;}),tot:0};state.closed.push(ex);}
+    else{ex={id:Date.now(),date:label,s:s.map(function(v){return Math.round(v*100)/100;}),tot:0};state.closed.push(ex);}
     ex.tot=Math.round(ex.s.reduce(function(a,b){return a+b;},0)*100)/100;
     state.entries=[];
     confirmClose=false;$('close').textContent='Chiudi giornata';save();render();
-    sm.hidden=false;sm.innerHTML='';
-    var head=document.createElement('div');head.textContent='Giornata del '+label+' ('+sec+') chiusa: '+eur(ex.tot)+'.';sm.appendChild(head);
+    sm.hidden=false;sm.textContent='Giornata del '+label+' chiusa: '+eur(ex.tot)+'.';
     saveXlsx(label,ex,sm);
   });
   $('copyAll').addEventListener('click',function(){
-    var rows=[['Data','Colonna'].concat(state.names,['Totale']).join(TAB)].concat(state.closed.map(function(r){return [r.date,r.sec||'MAS'].concat(r.s.map(fmt),[fmt(r.tot)]).join(TAB);}));
+    var rows=[['Data'].concat(state.names,['Totale']).join(TAB)].concat(state.closed.map(rowTsv));
     copy(rows.join(NL),this);
   });
-
+  var dl=null, mcp=null;
+  try{if(window.claude&&claude.use)claude.use('downloads').then(function(d){dl=d;},function(){});}catch(e){}
+  try{if(window.claude&&claude.use)claude.use('mcp').then(function(m){mcp=m;},function(){});}catch(e){}
   function p2(n){return String(n).padStart(2,'0');}
   var openD=new Date(), lastT=[];
-  function fname(){var d=openD;return p2(d.getDate())+'-'+p2(d.getMonth()+1)+'-'+String(d.getFullYear()).slice(2)+' giornaliero V2.xlsx';}
-  function monthCode(d){return p2(d.getMonth()+1)+String(d.getFullYear()).slice(-2);}
-  function monthTitle(d){return monthCode(d)+' V2';}
-
+  function fname(){var d=openD;return p2(d.getDate())+'-'+p2(d.getMonth()+1)+'-'+String(d.getFullYear()).slice(2)+' giornaliero.xlsx';}
   function buildXlsx(label,ex,type){
     var ws={};
     function put(a,v,f){ws[a]=f?{t:'n',f:f,v:v||0}:(typeof v==='number'?{t:'n',v:v}:{t:'s',v:v});}
     var cols=[[],[],[],[]];lastT.forEach(function(e){cols[e.c].push(e.a);});
     var n=Math.max(14,cols[0].length,cols[1].length,cols[2].length,cols[3].length);
     var sr=n+2,hr=n+3,dr=n+4,tr=n+5,grand=0;
-    ['DATA','CONT','APP','C C','UB','QT UB'].forEach(function(h,i){put('ABCDEF'.charAt(i)+'1',h);put('ABCDEF'.charAt(i)+hr,h);});
+    ['DATA','CONT','APP','C C','UB'].forEach(function(h,i){put('ABCDE'.charAt(i)+'1',h);put('ABCDE'.charAt(i)+hr,h);});
     put('A2',label);
     ['B','C','D','E'].forEach(function(c,i){
       var sum=0;cols[i].forEach(function(v,k){put(c+(k+2),v);sum+=v;});
       sum=Math.round(sum*100)/100;grand+=sum;
       put(c+sr,sum,'SUM('+c+'2:'+c+(n+1)+')');put(c+dr,sum,c+sr);
     });
-    var qtUb=cols[3].length;
-    put('F'+sr,qtUb,'COUNT(E2:E'+(n+1)+')');put('F'+dr,qtUb,'F'+sr);
     put('A'+dr,label);put('A'+tr,'TOT');put('B'+tr,Math.round(grand*100)/100,'SUM(B'+dr+':E'+dr+')');
-    ws['!ref']='A1:F'+tr;ws['!cols']=[{wch:12},{wch:10},{wch:10},{wch:10},{wch:10},{wch:10}];
+    ws['!ref']='A1:E'+tr;ws['!cols']=[{wch:12},{wch:10},{wch:10},{wch:10},{wch:10}];
     var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Giornaliero');
     return XLSX.write(wb,{bookType:'xlsx',type:type||'array'});
   }
-
   var CLIENT_ID='313075961247-l6n0164kavapgsb38g7fifv3oqhbihv9.apps.googleusercontent.com';
   var MIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
   var CATS=['CONT','APP','C C','UB'];
@@ -333,8 +283,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
     if(!(window.google&&google.accounts&&google.accounts.oauth2)){cb('offline');return;}
     if(!tc){
       tc=google.accounts.oauth2.initTokenClient({
-        client_id:CLIENT_ID,
-        scope:'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets',
+        client_id:CLIENT_ID,scope:'https://www.googleapis.com/auth/drive.file',
         callback:function(r){
           var f=pend;pend=null;
           if(r&&r.access_token){tok=r.access_token;tokExp=Date.now()+(r.expires_in||3600)*1000;setG(true);if(f)f(null,tok);}
@@ -348,16 +297,16 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
   $('gbtn').addEventListener('click',function(){getToken(function(err){if(err)$('gst').textContent=errText(err);});});
   function gj(url,opt,t){
     opt=opt||{};opt.headers=Object.assign({Authorization:'Bearer '+t},opt.headers||{});
-    return fetch(url,opt).then(function(r){return r.json().then(function(j){if(!r.ok){var e=new Error('http');e.status=r.status;e.body=j;throw e;}return j;});});
+    return fetch(url,opt).then(function(r){return r.json().then(function(j){if(!r.ok){var e=new Error('http');e.status=r.status;throw e;}return j;});});
   }
   function post(url,body,t){return gj(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)},t);}
-  function dailyName(d,sep){return p2(d.getDate())+sep+p2(d.getMonth()+1)+' giornaliero V2';}
+  function dailyName(d,sep){return p2(d.getDate())+sep+p2(d.getMonth()+1)+' giornaliero';}
   function dailyValues(label){
     var cols=[[],[],[],[]];lastT.forEach(function(e){cols[e.c].push(e.a);});
     var n=Math.max(14,cols[0].length,cols[1].length,cols[2].length,cols[3].length);
-    var sr=n+2,hr=n+3,dr=n+4,tr=n+5,v=[],r,c,H=['DATA'].concat(CATS,['QT UB']);
-    for(r=0;r<tr;r++){v.push(['','','','','','']);}
-    for(c=0;c<6;c++){v[0][c]=H[c];v[hr-1][c]=H[c];}
+    var sr=n+2,hr=n+3,dr=n+4,tr=n+5,v=[],r,c,H=['DATA'].concat(CATS);
+    for(r=0;r<tr;r++){v.push(['','','','','']);}
+    for(c=0;c<5;c++){v[0][c]=H[c];v[hr-1][c]=H[c];}
     v[1][0]=label;
     for(c=0;c<4;c++){
       (function(c){
@@ -367,8 +316,6 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
         v[dr-1][c+1]='='+L+sr;
       })(c);
     }
-    v[sr-1][5]='=COUNT(E2:E'+(n+1)+')';
-    v[dr-1][5]='=F'+sr;
     v[dr-1][0]=label;v[tr-1][0]='TOT';v[tr-1][1]='=SUM(B'+dr+':E'+dr+')';
     return v;
   }
@@ -377,392 +324,18 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
       .catch(function(e){e.stage='create';throw e;})
       .then(function(sh){
         var v=dailyValues(label);
-        return post('https://sheets.googleapis.com/v4/spreadsheets/'+sh.spreadsheetId+'/values:batchUpdate',{valueInputOption:'USER_ENTERED',data:[{range:'Giornaliero!A1:F'+v.length,values:v}]},t).then(function(){
+        return post('https://sheets.googleapis.com/v4/spreadsheets/'+sh.spreadsheetId+'/values:batchUpdate',{valueInputOption:'USER_ENTERED',data:[{range:'Giornaliero!A1:E'+v.length,values:v}]},t).then(function(){
           var tr=v.length,sid=sh.sheets[0].properties.sheetId,k={style:'SOLID',width:1,color:{red:0,green:0,blue:0}};
           function bx(r0,r1,c1){return {updateBorders:{range:{sheetId:sid,startRowIndex:r0,endRowIndex:r1,startColumnIndex:0,endColumnIndex:c1},top:k,bottom:k,left:k,right:k,innerHorizontal:k,innerVertical:k}};}
-          function bd(r){return {repeatCell:{range:{sheetId:sid,startRowIndex:r,endRowIndex:r+1,startColumnIndex:0,endColumnIndex:6},cell:{userEnteredFormat:{textFormat:{bold:true}}},fields:'userEnteredFormat.textFormat.bold'}};}
-          return post('https://sheets.googleapis.com/v4/spreadsheets/'+sh.spreadsheetId+':batchUpdate',{requests:[bx(0,tr-3,6),bx(tr-3,tr-1,6),bx(tr-1,tr,2),bd(0),bd(tr-3)]},t).catch(function(){}).then(function(){return sh.spreadsheetId;});
+          function bd(r){return {repeatCell:{range:{sheetId:sid,startRowIndex:r,endRowIndex:r+1,startColumnIndex:0,endColumnIndex:5},cell:{userEnteredFormat:{textFormat:{bold:true}}},fields:'userEnteredFormat.textFormat.bold'}};}
+          return post('https://sheets.googleapis.com/v4/spreadsheets/'+sh.spreadsheetId+':batchUpdate',{requests:[bx(0,tr-3,5),bx(tr-3,tr-1,5),bx(tr-1,tr,2),bd(0),bd(tr-3)]},t).catch(function(){}).then(function(){return sh.spreadsheetId;});
         });
       });
   }
-
-  // --- CREAZIONE, CONDIVISIONE E AGGIORNAMENTO FOGLIO MENSILE (mmaa V2) ---
-  var MESI_IT=['GENNAIO','FEBBRAIO','MARZO','APRILE','MAGGIO','GIUGNO','LUGLIO','AGOSTO','SETTEMBRE','OTTOBRE','NOVEMBRE','DICEMBRE'];
-  function rgb(hex){
-    var n=parseInt(hex.slice(1),16);
-    return {red:((n>>16)&255)/255,green:((n>>8)&255)/255,blue:(n&255)/255};
-  }
-  function serialDate(y,m0,d){
-    return Math.round((Date.UTC(y,m0,d)-Date.UTC(1899,11,30))/86400000);
-  }
-  function extractSheetId(val){
-    if(!val)return '';
-    var m=String(val).match(/\/d\/([a-zA-Z0-9-_]+)/);
-    return m?m[1]:String(val).trim();
-  }
-  function shareFileEditor(fileId,email,t){
-    if(!email||!email.trim())return Promise.resolve({shared:false});
-    return post('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(fileId)+'/permissions?sendNotificationEmail=true',{
-      role:'writer',
-      type:'user',
-      emailAddress:email.trim()
-    },t).then(function(){return {shared:true,email:email.trim()};})
-      .catch(function(e){return {shared:false,err:e};});
-  }
-  function findMonthlySheet(title,t){
-    var q=encodeURIComponent("name = '"+title+"' and mimeType = 'application/vnd.google-apps.spreadsheet' and trashed = false");
-    return gj('https://www.googleapis.com/drive/v3/files?q='+q+'&includeItemsFromAllDrives=true&supportsAllDrives=true&fields=files(id,name)&orderBy=modifiedTime%20desc&pageSize=5',{},t)
-      .then(function(res){return (res.files&&res.files.length)?res.files[0].id:null;});
-  }
-  function createMonthlySheet(y,m0,t){
-    var code=p2(m0+1)+String(y).slice(-2);
-    var title=code+' V2';
-    var daysInMonth=new Date(y,m0+1,0).getDate();
-    var firstSerial=serialDate(y,m0,1);
-    var titleBanner=MESI_IT[m0]+' '+y;
-    var lastDataRow=5+daysInMonth; // 36 per 31 giorni
-    var totRow=lastDataRow+1;      // 37
-    var hdr2Row=lastDataRow+2;     // 38
-    var netRow=lastDataRow+3;      // 39
-    var comRow=lastDataRow+4;      // 40
-    var chsRow=lastDataRow+5;      // 41
-
-    return post('https://sheets.googleapis.com/v4/spreadsheets',{
-      properties:{title:title,locale:'it_IT'},
-      sheets:[{properties:{title:'Inserimento',gridProperties:{rowCount:100,columnCount:26}}}]
-    },t).then(function(sh){
-      var sid=sh.sheets[0].properties.sheetId;
-      var sheetId=sh.spreadsheetId;
-      var rows=[];
-      for(var r=0;r<60;r++){
-        var row=[];
-        for(var c=0;c<24;c++)row.push('');
-        rows.push(row);
-      }
-      rows[1][0]=titleBanner;
-      rows[3][1]='GAR';
-      rows[3][7]='MAS';
-      var hMain=['Giorno','CONT','APP + BUONI','CdC','UB','QT UB','INCASSO','CONT','APP + BUONI','CdC','UB','QT UB','INCASSO','Giorno'];
-      var hRight=['Giorno','Incasso','APP+CC+UB','APP + UB','QT UB'];
-      var hRight2=['Giorno','Incasso','APP + CC','APP + UB','QT UB'];
-      for(var c=0;c<14;c++){rows[4][c]=hMain[c];rows[hdr2Row-1][c]=hMain[c];}
-      for(var c=0;c<5;c++){rows[4][19+c]=hRight[c];rows[hdr2Row-1][19+c]=hRight2[c];}
-
-      for(var day=1;day<=daysInMonth;day++){
-        var rIdx=4+day;
-        var rNum=rIdx+1;
-        rows[rIdx][0]=(day===1)?firstSerial:('=A'+(rNum-1)+'+1');
-        rows[rIdx][6]='=B'+rNum+'+C'+rNum+'+D'+rNum+'+E'+rNum;
-        rows[rIdx][12]='=H'+rNum+'+I'+rNum+'+J'+rNum+'+K'+rNum;
-        rows[rIdx][13]=(day===1)?'=A6':('=N'+(rNum-1)+'+1');
-        rows[rIdx][19]=(day===1)?'=A6':('=T'+(rNum-1)+'+1');
-        rows[rIdx][20]='=G'+rNum+'+M'+rNum;
-        rows[rIdx][21]='=C'+rNum+'+D'+rNum+'+E'+rNum+'+I'+rNum+'+J'+rNum+'+K'+rNum;
-        rows[rIdx][22]='=C'+rNum+'+E'+rNum+'+I'+rNum+'+K'+rNum;
-        rows[rIdx][23]='=F'+rNum+'+L'+rNum;
-      }
-
-      var tIdx=totRow-1;
-      ['B','C','D','E','F','G','H','I','J','K','L','M'].forEach(function(colL,idx){
-        rows[tIdx][1+idx]='=SUM('+colL+'6:'+colL+lastDataRow+')';
-      });
-      ['U','V','W','X'].forEach(function(colL,idx){
-        rows[tIdx][20+idx]='=SUM('+colL+'6:'+colL+lastDataRow+')';
-      });
-
-      rows[netRow-1][3]='Netto';
-      rows[netRow-1][4]='=-SUM(E6:E'+lastDataRow+')/100*7+SUM(E6:E'+lastDataRow+')';
-      rows[comRow-1][3]='commis';
-      rows[comRow-1][4]='=SUM(E6:E'+lastDataRow+')/100*7';
-
-      rows[netRow-1][9]='Netto';
-      rows[netRow-1][10]='=-SUM(K6:K'+lastDataRow+')/100*7+SUM(K6:K'+lastDataRow+')';
-      rows[comRow-1][9]='commiss';
-      rows[comRow-1][10]='=SUM(K6:K'+lastDataRow+')/100*7';
-
-      rows[comRow-1][19]='GG dich.';
-      rows[comRow-1][20]='=COUNT(U6:U'+lastDataRow+')';
-
-      var c0=chsRow-1;
-      rows[c0][0]='CHIUSURA';
-
-      rows[c0+2][5]='Km Totali :';
-      rows[c0+3][5]=' K. D. :';
-      rows[c0+6][5]='CONSUMI/gg';
-      rows[c0+7][5]='=IFERROR(P'+totRow+'/G'+(chsRow+11)+';0)';
-      rows[c0+9][5]='NETTO UB';
-      rows[c0+9][6]='=-SUM(E6:E'+lastDataRow+')/100*7+SUM(E6:E'+lastDataRow+')';
-      rows[c0+10][5]='APP + UB';
-      rows[c0+10][6]='=G'+(chsRow+9)+'+C'+totRow;
-      rows[c0+10][7]='RIPORTO';
-      rows[c0+11][5]='GG lavorati :';
-      rows[c0+11][6]='=COUNT(B6:B'+lastDataRow+')';
-      rows[c0+11][7]='TOTALE';
-      rows[c0+11][8]='=G'+(chsRow+10)+'+I'+(chsRow+10);
-      rows[c0+12][5]='Media :';
-      rows[c0+12][6]='=IFERROR(G'+totRow+'/G'+(chsRow+11)+';0)';
-      rows[c0+15][5]='Incasso :';
-      rows[c0+15][6]='=G'+totRow;
-      rows[c0+16][5]='Utile:';
-      rows[c0+16][6]='=G'+(chsRow+15);
-
-      rows[c0+2][11]='Km Totali :';
-      rows[c0+3][11]=' K. D. :';
-      rows[c0+6][11]='CONSUMI/gg';
-      rows[c0+7][11]='=IFERROR(Q'+totRow+'/M'+(chsRow+11)+';0)';
-      rows[c0+9][11]='NETTO UB';
-      rows[c0+9][12]='=-SUM(K6:K'+lastDataRow+')/100*7+SUM(K6:K'+lastDataRow+')';
-      rows[c0+10][11]='APP + UB';
-      rows[c0+10][12]='=M'+(chsRow+9)+'+I'+totRow;
-      rows[c0+10][13]='RIPORTO';
-      rows[c0+11][11]='GG lavorati :';
-      rows[c0+11][12]='=COUNT(H6:H'+lastDataRow+')';
-      rows[c0+11][13]='TOTALE';
-      rows[c0+11][14]='=M'+(chsRow+10)+'+O'+(chsRow+10);
-      rows[c0+12][11]='Media :';
-      rows[c0+12][12]='=IFERROR(M'+totRow+'/M'+(chsRow+11)+';0)';
-      rows[c0+15][11]='Incasso :';
-      rows[c0+15][12]='=M'+totRow;
-      rows[c0+16][11]='Utile:';
-      rows[c0+16][12]='=M'+(chsRow+15);
-
-      return post('https://sheets.googleapis.com/v4/spreadsheets/'+sheetId+'/values:batchUpdate',{
-        valueInputOption:'USER_ENTERED',
-        data:[{range:'Inserimento!A1:X60',values:rows}]
-      },t).then(function(){
-        var C_G_DARK=rgb('#93C47D'), C_G_MED=rgb('#B6D7A8'), C_G_LIGHT=rgb('#D9EAD3');
-        var C_Y_DARK=rgb('#F1C232'), C_Y_MED=rgb('#FFD966'), C_Y_LIGHT=rgb('#FFF2CC');
-        var BLACK={red:0,green:0,blue:0};
-        var B_THICK={style:'SOLID_THICK',width:3,color:BLACK};
-        var B_THIN={style:'SOLID',width:1,color:BLACK};
-
-        function fillReq(r0,r1,c0,c1,bg,bold,italic,underline,hAlign,fontSize){
-          var fmt={backgroundColor:bg};
-          var fields=['userEnteredFormat.backgroundColor'];
-          var tf={foregroundColor:BLACK,fontFamily:'Arial',fontSize:fontSize||10};
-          if(bold!==undefined)tf.bold=bold;
-          if(italic!==undefined)tf.italic=italic;
-          if(underline!==undefined)tf.underline=underline;
-          fmt.textFormat=tf;
-          fields.push('userEnteredFormat.textFormat');
-          if(hAlign){fmt.horizontalAlignment=hAlign;fields.push('userEnteredFormat.horizontalAlignment');}
-          return {repeatCell:{range:{sheetId:sid,startRowIndex:r0,endRowIndex:r1,startColumnIndex:c0,endColumnIndex:c1},cell:{userEnteredFormat:fmt},fields:fields.join(',')}};
-        }
-        function numFmtReq(r0,r1,c0,c1,type,pattern){
-          return {repeatCell:{range:{sheetId:sid,startRowIndex:r0,endRowIndex:r1,startColumnIndex:c0,endColumnIndex:c1},cell:{userEnteredFormat:{numberFormat:{type:type,pattern:pattern}}},fields:'userEnteredFormat.numberFormat'}};
-        }
-        function boxReq(r0,r1,c0,c1,b){
-          return {updateBorders:{range:{sheetId:sid,startRowIndex:r0,endRowIndex:r1,startColumnIndex:c0,endColumnIndex:c1},top:b,bottom:b,left:b,right:b,innerHorizontal:b,innerVertical:b}};
-        }
-        function colW(c0,c1,px){
-          return {updateDimensionProperties:{range:{sheetId:sid,dimension:'COLUMNS',startIndex:c0,endIndex:c1},properties:{pixelSize:px},fields:'pixelSize'}};
-        }
-
-        var reqs=[
-          {mergeCells:{range:{sheetId:sid,startRowIndex:1,endRowIndex:2,startColumnIndex:0,endColumnIndex:18},mergeType:'MERGE_ALL'}},
-          {mergeCells:{range:{sheetId:sid,startRowIndex:3,endRowIndex:4,startColumnIndex:1,endColumnIndex:7},mergeType:'MERGE_ALL'}},
-          {mergeCells:{range:{sheetId:sid,startRowIndex:3,endRowIndex:4,startColumnIndex:7,endColumnIndex:13},mergeType:'MERGE_ALL'}},
-          {mergeCells:{range:{sheetId:sid,startRowIndex:c0,endRowIndex:c0+1,startColumnIndex:0,endColumnIndex:18},mergeType:'MERGE_ALL'}},
-
-          colW(0,1,185), colW(1,2,60), colW(2,3,91), colW(3,5,60), colW(5,7,68),
-          colW(7,8,53), colW(8,9,93), colW(9,11,53), colW(11,13,68),
-          colW(13,14,59), colW(14,15,58), colW(15,19,14),
-          colW(19,20,66), colW(20,21,64), colW(21,24,76),
-
-          fillReq(1,2,0,18,{red:1,green:1,blue:1},true,false,true,'CENTER',12),
-          fillReq(c0,c0+1,0,18,{red:1,green:1,blue:1},true,false,true,'CENTER',12),
-
-          fillReq(3,4,1,7,C_G_DARK,true,false,false,'CENTER',10),
-          fillReq(3,4,7,13,C_Y_MED,true,false,false,'CENTER',10),
-
-          fillReq(4,5,0,7,C_G_DARK,true,true,false,'CENTER',10),
-          fillReq(4,5,7,13,C_Y_DARK,true,true,false,'CENTER',10),
-          fillReq(4,5,13,14,C_Y_MED,true,true,false,'CENTER',10),
-          fillReq(4,5,19,24,C_G_DARK,true,true,false,'CENTER',10),
-
-          fillReq(hdr2Row-1,hdr2Row,0,7,C_G_DARK,true,true,false,'CENTER',10),
-          fillReq(hdr2Row-1,hdr2Row,7,13,C_Y_DARK,true,true,false,'CENTER',10),
-          fillReq(hdr2Row-1,hdr2Row,13,14,C_Y_MED,true,true,false,'CENTER',10),
-          fillReq(hdr2Row-1,hdr2Row,19,24,C_G_DARK,true,true,false,'CENTER',10),
-
-          fillReq(5,lastDataRow,0,6,C_G_MED,false,false,false,null,10),
-          fillReq(5,lastDataRow,6,7,C_G_DARK,true,false,false,'RIGHT',10),
-          fillReq(5,lastDataRow,7,12,C_Y_LIGHT,false,false,false,null,10),
-          fillReq(5,lastDataRow,12,13,C_Y_DARK,true,false,false,'RIGHT',10),
-          fillReq(5,lastDataRow,13,14,C_Y_MED,false,false,false,'CENTER',10),
-          fillReq(5,lastDataRow,19,20,C_G_MED,false,false,false,'CENTER',10),
-          fillReq(5,lastDataRow,20,24,C_G_LIGHT,false,false,false,'RIGHT',10),
-
-          fillReq(totRow-1,totRow,0,7,C_G_DARK,true,false,false,'RIGHT',10),
-          fillReq(totRow-1,totRow,7,13,C_Y_DARK,true,false,false,'RIGHT',10),
-          fillReq(totRow-1,totRow,13,14,C_Y_MED,true,false,false,'CENTER',10),
-          fillReq(totRow-1,totRow,19,24,C_G_DARK,true,false,false,'RIGHT',10),
-
-          fillReq(netRow-1,comRow,3,5,C_G_DARK,true,false,false,null,10),
-          fillReq(netRow-1,comRow,9,11,C_Y_DARK,true,false,false,null,10),
-          fillReq(comRow-1,comRow,19,21,C_G_DARK,true,true,false,null,10),
-
-          fillReq(c0+2,c0+4,5,6,C_G_DARK,true,false,false,null,10),
-          fillReq(c0+6,c0+8,5,6,C_G_DARK,true,false,false,'CENTER',10),
-          fillReq(c0+9,c0+13,5,6,C_G_DARK,true,false,false,null,10),
-          fillReq(c0+9,c0+13,6,7,C_G_MED,true,false,false,'RIGHT',10),
-          fillReq(c0+10,c0+12,7,8,C_G_DARK,true,false,false,null,10),
-          fillReq(c0+10,c0+12,8,9,C_G_MED,true,false,false,'RIGHT',10),
-          fillReq(c0+15,c0+17,5,6,C_G_DARK,true,false,false,null,10),
-          fillReq(c0+15,c0+17,6,7,C_G_MED,true,false,false,'RIGHT',10),
-
-          fillReq(c0+2,c0+4,11,12,C_Y_MED,true,false,false,null,10),
-          fillReq(c0+6,c0+8,11,12,C_Y_DARK,true,false,false,'CENTER',10),
-          fillReq(c0+9,c0+13,11,12,C_Y_MED,true,false,false,null,10),
-          fillReq(c0+9,c0+13,12,13,C_Y_MED,true,false,false,'RIGHT',10),
-          fillReq(c0+10,c0+12,13,14,C_Y_MED,true,false,false,null,10),
-          fillReq(c0+10,c0+12,14,15,C_Y_MED,true,false,false,'RIGHT',10),
-          fillReq(c0+15,c0+17,11,12,C_Y_MED,true,false,false,null,10),
-          fillReq(c0+15,c0+17,12,13,C_Y_MED,true,false,false,'RIGHT',10),
-
-          numFmtReq(5,lastDataRow,0,1,'DATE','dddd, dd mmmm yyyy'),
-          numFmtReq(5,lastDataRow,13,14,'DATE','d" - "mmm'),
-          numFmtReq(5,lastDataRow,19,20,'DATE','mmm d", "yy'),
-          numFmtReq(5,lastDataRow,1,13,'NUMBER','0\\ ;[RED]\\-0\\ '),
-          numFmtReq(5,lastDataRow,20,21,'NUMBER','0\\ ;[RED]\\-0\\ '),
-          numFmtReq(5,lastDataRow,21,23,'NUMBER','#,##0.00\\ ;[RED]\\-#,##0.00\\ '),
-          numFmtReq(5,lastDataRow,23,24,'NUMBER','0\\ ;[RED]\\-0\\ '),
-          numFmtReq(totRow-1,totRow,1,5,'NUMBER','#,##0.00\\ ;[RED]\\-#,##0.00\\ '),
-          numFmtReq(totRow-1,totRow,5,6,'NUMBER','#,##0\\ ;[RED]\\-#,##0\\ '),
-          numFmtReq(totRow-1,totRow,6,11,'NUMBER','#,##0.00\\ ;[RED]\\-#,##0.00\\ '),
-          numFmtReq(totRow-1,totRow,11,12,'NUMBER','#,##0\\ ;[RED]\\-#,##0\\ '),
-          numFmtReq(totRow-1,totRow,12,13,'NUMBER','#,##0.00\\ ;[RED]\\-#,##0.00\\ '),
-          numFmtReq(totRow-1,totRow,20,23,'NUMBER','#,##0.00\\ ;[RED]\\-#,##0.00\\ '),
-          numFmtReq(totRow-1,totRow,23,24,'NUMBER','#,##0\\ ;[RED]\\-#,##0\\ '),
-          numFmtReq(netRow-1,comRow,4,5,'NUMBER','#,##0.00'),
-          numFmtReq(netRow-1,comRow,10,11,'NUMBER','#,##0.00'),
-          numFmtReq(c0+7,c0+17,6,7,'NUMBER','0.00'),
-          numFmtReq(c0+10,c0+12,8,9,'NUMBER','0.00'),
-          numFmtReq(c0+7,c0+17,12,13,'NUMBER','0.00'),
-          numFmtReq(c0+10,c0+12,14,15,'NUMBER','0.00'),
-
-          boxReq(3,4,1,13,B_THICK),
-          boxReq(4,hdr2Row,0,14,B_THICK),
-          boxReq(4,hdr2Row,19,24,B_THICK),
-          boxReq(netRow-1,comRow,3,5,B_THICK),
-          boxReq(netRow-1,comRow,9,11,B_THICK),
-          boxReq(comRow-1,comRow,19,21,B_THICK),
-          boxReq(c0+2,c0+4,5,7,B_THIN),
-          boxReq(c0+6,c0+8,5,6,B_THIN),
-          boxReq(c0+9,c0+13,5,9,B_THIN),
-          boxReq(c0+15,c0+17,5,7,B_THIN),
-          boxReq(c0+2,c0+4,11,13,B_THIN),
-          boxReq(c0+6,c0+8,11,12,B_THIN),
-          boxReq(c0+9,c0+13,11,15,B_THIN),
-          boxReq(c0+15,c0+17,11,13,B_THIN)
-        ];
-
-        return post('https://sheets.googleapis.com/v4/spreadsheets/'+sheetId+':batchUpdate',{requests:reqs},t)
-          .catch(function(){})
-          .then(function(){
-            return shareFileEditor(sheetId,state.shareEmail,t).then(function(shRes){
-              return {id:sheetId,created:true,shared:shRes.shared,shareEmail:shRes.email};
-            });
-          });
-      });
-  }
-
-  // Aggiorna una specifica data (giorno 1..31) di un foglio mensile sommando ai valori esistenti
-  function appendMonthlyDayAmounts(sheetId,dayNum,cols,sec,t){
-    var rowNum=5+dayNum; // 1 -> riga 6, 16 -> riga 21, ecc.
-    function expr(arr){
-      if(!arr||!arr.length)return '';
-      if(arr.length===1)return arr[0];
-      return '='+arr.map(function(x){return String(x).replace('.',',');}).join('+');
-    }
-
-    var startCol=(sec==='MAS')?'H':'B';
-    var endCol=(sec==='MAS')?'L':'F';
-    var range='Inserimento!'+startCol+rowNum+':'+endCol+rowNum;
-
-    return gj('https://sheets.googleapis.com/v4/spreadsheets/'+sheetId+'/values/'+encodeURIComponent(range)+'?valueInputOption=FORMULA',{},t)
-      .then(function(cur){
-        var existing=(cur.values&&cur.values[0])?cur.values[0]:[];
-        var out=[];
-        for(var i=0;i<4;i++){
-          var prev=existing[i];
-          var addE=expr(cols[i]);
-          if(!addE){
-            out.push(prev!==undefined?prev:'');
-          }else if(prev!==undefined&&prev!==''&&prev!==null){
-            var pStr=String(prev).trim();
-            var aStr=String(addE).trim();
-            if(pStr.charAt(0)==='=')pStr=pStr.slice(1);
-            else pStr=pStr.replace('.',',');
-            if(aStr.charAt(0)==='=')aStr=aStr.slice(1);
-            else aStr=aStr.replace('.',',');
-            out.push('='+pStr+'+'+aStr);
-          }else{
-            out.push(addE);
-          }
-        }
-        // Colonna QT UB (indice 4 -> F per GAR, L per MAS)
-        var prevQt=existing[4];
-        var addQt=(cols[3]&&cols[3].length)?cols[3].length:0;
-        if(!addQt){
-          out.push(prevQt!==undefined?prev:'');
-        }else if(prevQt!==undefined&&prevQt!==''&&prevQt!==null){
-          var pqStr=String(prevQt).trim();
-          if(pqStr.charAt(0)==='=')pqStr=pqStr.slice(1);
-          out.push('='+pqStr+'+'+addQt);
-        }else{
-          out.push(addQt);
-        }
-        return post('https://sheets.googleapis.com/v4/spreadsheets/'+sheetId+'/values:batchUpdate',{
-          valueInputOption:'USER_ENTERED',
-          data:[{range:range,values:[out]}]
-        },t);
-      });
-  }
-
-  // Raggruppa gli incassi di lastT per data effettiva di inserimento (e.t)
-  // Così gli inserimenti dopo la mezzanotte finiscono nella riga del giorno solare effettivo!
-  function syncMonthlyByEntryDate(sec,t){
-    var groups={};
-    lastT.forEach(function(e){
-      var ed=new Date(e.t);
-      var y=ed.getFullYear(), m0=ed.getMonth(), day=ed.getDate();
-      var code=p2(m0+1)+String(y).slice(-2);
-      var k=code+'-'+p2(day);
-      if(!groups[k])groups[k]={y:y,m0:m0,day:day,code:code,title:code+' V2',cols:[[],[],[],[]]};
-      groups[k].cols[e.c].push(e.a);
-    });
-
-    var keys=Object.keys(groups).sort();
-    var chain=Promise.resolve([]);
-
-    keys.forEach(function(k){
-      chain=chain.then(function(results){
-        var g=groups[k];
-        var savedId=state.monthIds[g.code]||'';
-        var p=savedId?Promise.resolve({id:savedId,created:false}):findMonthlySheet(g.title,t).then(function(foundId){
-          if(foundId)return {id:foundId,created:false};
-          return createMonthlySheet(g.y,g.m0,t);
-        });
-        return p.then(function(info){
-          state.monthIds[g.code]=info.id;
-          save();
-          return appendMonthlyDayAmounts(info.id,g.day,g.cols,sec,t).then(function(){
-            results.push({id:info.id,title:g.title,day:g.day,created:info.created,shared:info.shared,shareEmail:info.shareEmail});
-            return results;
-          });
-        });
-      });
-    });
-
-    return chain;
-  }
-
   function saveXlsx(label,ex,sm){
-    var msg=document.createElement('div');msg.style.marginTop='6px';sm.appendChild(msg);
-    var msgM=document.createElement('div');msgM.style.marginTop='6px';sm.appendChild(msgM);
-    function note(el,t){el.appendChild(document.createTextNode(t));}
-
+    var msg=document.createElement('span');sm.appendChild(msg);
+    function note(t){msg.appendChild(document.createTextNode(t));}
+    // Excel da condividere (secondario)
     if(window.XLSX){
       try{
         var data=buildXlsx(label,ex,'array'),blob=new Blob([data],{type:MIME}),file=null,name=fname();
@@ -776,44 +349,21 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
         sm.appendChild(btn);
       }catch(e){}
     }
-
-    var dCopy=new Date(openD.getTime());
-    var secCopy=ex.sec||'MAS';
-    var dname=dailyName(dCopy,'/');
-
+    var dname=dailyName(openD,'/');
     getToken(function(err,t){
-      if(err){note(msg,errText(err)+' La giornata è chiusa ma i file non sono su Drive.');return;}
-
-      // 1) File giornaliero (riferito all'apertura giornata)
+      if(err){note(' '+errText(err)+' La giornata è chiusa ma il file non è su Drive.');return;}
       createDaily(label,t,dname).catch(function(e){
-        if(e&&e.stage==='create'&&e.status===400){dname=dailyName(dCopy,'-');return createDaily(label,t,dname);}
+        if(e&&e.stage==='create'&&e.status===400){dname=dailyName(openD,'-');return createDaily(label,t,dname);}
         throw e;
       }).then(function(id){
-        note(msg,'File giornaliero su Drive: '+dname+'. ');
-        var l=document.createElement('a');l.href='https://docs.google.com/spreadsheets/d/'+encodeURIComponent(id)+'/edit';l.target='_blank';l.className='link';l.textContent='Apri giornaliero';msg.appendChild(l);
+        note(' File creato su Drive: '+dname+'.');
+        var l=document.createElement('a');l.href='https://docs.google.com/spreadsheets/d/'+encodeURIComponent(id)+'/edit';l.target='_blank';l.className='link';l.style.display='block';l.textContent='Apri il file';sm.appendChild(l);
       }).catch(function(e){
         if(e&&e.status===401){tok=null;setG(false);}
-        note(msg,e&&e.status===403?'Google ha rifiutato il giornaliero: controlla permessi/API Sheets e Drive.':e&&e.status?'Errore giornaliero ('+e.status+').':'Errore creazione giornaliero.');
-      });
-
-      // 2) File mensile mmaa V2 (rispettando la data effettiva di ogni singolo inserimento!)
-      syncMonthlyByEntryDate(secCopy,t).then(function(resList){
-        resList.forEach(function(res){
-          var line=document.createElement('div');
-          var txt='Foglio mensile '+res.title+' ('+secCopy+') aggiornato al giorno '+res.day;
-          if(res.created&&res.shared)txt+=' (condiviso con '+res.shareEmail+')';
-          txt+='. ';
-          note(line,txt);
-          var l=document.createElement('a');l.href='https://docs.google.com/spreadsheets/d/'+encodeURIComponent(res.id)+'/edit';l.target='_blank';l.className='link';l.textContent='Apri '+res.title;line.appendChild(l);
-          msgM.appendChild(line);
-        });
-      }).catch(function(e){
-        if(e&&e.status===401){tok=null;setG(false);}
-        note(msgM,e&&e.status===403?'Permesso negato sul mensile: verifica condivisione su Drive o incolla il link del file in Opzioni.':e&&e.status?'Errore mensile ('+e.status+').':'Errore aggiornamento foglio mensile.');
+        note(e&&e.status===403?' Google ha rifiutato l\u2019operazione: controlla che la tua email sia tra gli utenti di test e che le API Sheets e Drive siano attive.':e&&e.status?' Creazione del file non riuscita (errore '+e.status+').':' Non so se il file è stato creato: controlla Drive.');
       });
     });
   }
-
   var draft=[];
   function showView(v){hideKp();$('home').hidden=v!=='home';$('pEdit').hidden=v!=='edit';$('pOpt').hidden=v!=='opt';window.scrollTo(0,0);}
   function renderDraft(){
@@ -838,7 +388,6 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
     state.entries=state.entries.filter(function(e){return !tIds[e.id];}).concat(draft.filter(function(d){return d.a>0;})).sort(function(a,b){return a.t-b.t;});
     save();render();showView('home');
   });
-
   var kp=$('kp');
   function showKp(){kp.hidden=false;document.body.classList.add('kpOpen');}
   function hideKp(){kp.hidden=true;document.body.classList.remove('kpOpen');$('amt').blur();}
@@ -854,7 +403,6 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
     a.dispatchEvent(new Event('input',{bubbles:true}));
   });
   document.addEventListener('click',function(e){if(kp.hidden)return;if(e.target.closest('#kp,#amt,.cat,#add'))return;hideKp();});
-
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,listening=false;
   var U={zero:0,uno:1,una:1,un:1,due:2,tre:3,quattro:4,cinque:5,sei:6,sette:7,otto:8,nove:9,dieci:10,undici:11,dodici:12,tredici:13,quattordici:14,quindici:15,sedici:16,diciassette:17,diciotto:18,diciannove:19};
   var T={venti:20,trenta:30,quaranta:40,cinquanta:50,sessanta:60,settanta:70,ottanta:80,novanta:90};
@@ -934,6 +482,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
       if(!cur||cur.indexOf('Parla')===0||cur.indexOf('\u2026')===0)vsay('Microfono spento.');
     },IDLE_MS);
   }
+  // Prepara la voce con un tocco dell'utente (iPhone la blocca se parte da sola)
   function unlockSpeech(){
     try{
       if(!window.speechSynthesis)return;
@@ -1029,26 +578,8 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
   document.addEventListener('visibilitychange',function(){if(document.hidden)stopVoice(true);});
   window.addEventListener('pagehide',function(){stopVoice(true);});
   $('mic').addEventListener('click',startVoice);
-
-  $('goOpt').addEventListener('click',function(){
-    var code=monthCode(new Date());
-    $('optSec').value=state.section||'MAS';
-    $('optShare').value=state.shareEmail||'';
-    $('optMonthId').value=state.monthIds[code]||'';
-    $('optSpeak').checked=!!state.speak;
-    showView('opt');
-  });
-  $('oBack').addEventListener('click',function(){
-    var code=monthCode(new Date());
-    state.section=$('optSec').value||'MAS';
-    state.shareEmail=$('optShare').value.trim();
-    var mid=extractSheetId($('optMonthId').value);
-    if(mid)state.monthIds[code]=mid;
-    else delete state.monthIds[code];
-    save();
-    render();
-    showView('home');
-  });
+  $('goOpt').addEventListener('click',function(){$('optSpeak').checked=!!state.speak;showView('opt');});
+  $('oBack').addEventListener('click',function(){showView('home');});
   $('optSpeak').addEventListener('change',function(){state.speak=this.checked;save();});
   $('optTest').addEventListener('click',function(){
     var st=$('optTestSt'),started=false,failed=false;
