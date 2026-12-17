@@ -572,17 +572,17 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
           numFmtReq(5,lastDataRow,0,1,'DATE','dddd, dd mmmm yyyy'),
           numFmtReq(5,lastDataRow,13,14,'DATE','d" - "mmm'),
           numFmtReq(5,lastDataRow,19,20,'DATE','mmm d", "yy'),
-          numFmtReq(5,lastDataRow,1,13,'NUMBER','0\\ ;[RED]\\-0\\ '),
-          numFmtReq(5,lastDataRow,20,21,'NUMBER','0\\ ;[RED]\\-0\\ '),
-          numFmtReq(5,lastDataRow,21,23,'NUMBER','#,##0.00\\ ;[RED]\\-#,##0.00\\ '),
-          numFmtReq(5,lastDataRow,23,24,'NUMBER','0\\ ;[RED]\\-0\\ '),
-          numFmtReq(totRow-1,totRow,1,5,'NUMBER','#,##0.00\\ ;[RED]\\-#,##0.00\\ '),
-          numFmtReq(totRow-1,totRow,5,6,'NUMBER','#,##0\\ ;[RED]\\-#,##0\\ '),
-          numFmtReq(totRow-1,totRow,6,11,'NUMBER','#,##0.00\\ ;[RED]\\-#,##0.00\\ '),
-          numFmtReq(totRow-1,totRow,11,12,'NUMBER','#,##0\\ ;[RED]\\-#,##0\\ '),
-          numFmtReq(totRow-1,totRow,12,13,'NUMBER','#,##0.00\\ ;[RED]\\-#,##0.00\\ '),
-          numFmtReq(totRow-1,totRow,20,23,'NUMBER','#,##0.00\\ ;[RED]\\-#,##0.00\\ '),
-          numFmtReq(totRow-1,totRow,23,24,'NUMBER','#,##0\\ ;[RED]\\-#,##0\\ '),
+          numFmtReq(5,lastDataRow,1,13,'NUMBER','0.00'),
+          numFmtReq(5,lastDataRow,20,21,'NUMBER','0.00'),
+          numFmtReq(5,lastDataRow,21,23,'NUMBER','#,##0.00'),
+          numFmtReq(5,lastDataRow,23,24,'NUMBER','0'),
+          numFmtReq(totRow-1,totRow,1,5,'NUMBER','#,##0.00'),
+          numFmtReq(totRow-1,totRow,5,6,'NUMBER','0'),
+          numFmtReq(totRow-1,totRow,6,11,'NUMBER','#,##0.00'),
+          numFmtReq(totRow-1,totRow,11,12,'NUMBER','0'),
+          numFmtReq(totRow-1,totRow,12,13,'NUMBER','#,##0.00'),
+          numFmtReq(totRow-1,totRow,20,23,'NUMBER','#,##0.00'),
+          numFmtReq(totRow-1,totRow,23,24,'NUMBER','0'),
           numFmtReq(netRow-1,comRow,4,5,'NUMBER','#,##0.00'),
           numFmtReq(netRow-1,comRow,10,11,'NUMBER','#,##0.00'),
           numFmtReq(c0+7,c0+17,6,7,'NUMBER','0.00'),
@@ -688,7 +688,19 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
         return p.then(function(info){
           state.monthIds[g.code]=info.id;
           save();
-          return appendMonthlyDayAmounts(info.id,g.day,g.cols,sec,t).then(function(){
+          return appendMonthlyDayAmounts(info.id,g.day,g.cols,sec,t).catch(function(err){
+            if(savedId&&err&&err.status===400){
+              delete state.monthIds[g.code];
+              save();
+              return createMonthlySheet(g.y,g.m0,t).then(function(fresh){
+                info=fresh;
+                state.monthIds[g.code]=info.id;
+                save();
+                return appendMonthlyDayAmounts(info.id,g.day,g.cols,sec,t);
+              });
+            }
+            throw err;
+          }).then(function(){
             results.push({id:info.id,title:g.title,day:g.day,created:info.created,shared:info.shared,shareEmail:info.shareEmail});
             return results;
           });
