@@ -111,6 +111,8 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 </main>
 <main id="pOpt" hidden>
  <h2>Opzioni</h2>
+ <label class="opt"><input type="checkbox" id="optDaily"> Crea file giornaliero su Drive</label>
+ <p class="note">Se disattivato, alla chiusura aggiorna solo il foglio mensile senza creare il file giornaliero separato.</p>
  <label class="opt"><input type="checkbox" id="optSpeak"> Leggi a voce quello che ho capito</label>
  <p class="note">Usa la voce del telefono. Dopo la lettura il microfono resta spento: per confermare tocca Aggiungi, oppure tocca il microfono e di’ “conferma”.</p>
  <button class="closeBtn" id="optTest">Prova voce</button>
@@ -128,10 +130,11 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 <script>
 (function(){
  var KEY='incassi-v2', COLORS=['--c0','--c1','--c2','--c3'];
- var state={names:['CASH','APP','CdC','UB'],entries:[]};
+ var state={names:['CASH','APP','CdC','UB'],entries:[],daily:true};
  var sel=0, editing=false, confirmReset=false;
  try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&p.names&&p.entries)state=p;}}catch(e){}
  if(!state.closed)state.closed=[];
+ if(state.daily===undefined)state.daily=true;
  var TAB=String.fromCharCode(9), NL=String.fromCharCode(10);
  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
  function eur(n){return n.toLocaleString('it-IT',{style:'currency',currency:'EUR'});}
@@ -300,16 +303,16 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
  function gj(url,opt,t){
  opt=opt||{};opt.headers=Object.assign({Authorization:'Bearer '+t},opt.headers||{});
  return fetch(url,opt).then(function(r){
-  return r.text().then(function(txt){
-   var j=null;try{j=txt?JSON.parse(txt):null;}catch(e){}
-   if(!r.ok){
-    var e=new Error((j&&j.error&&j.error.message)||txt||('http '+r.status));
-    e.status=r.status;
-    e.detail=(j&&j.error&&j.error.message)||txt||'';
-    throw e;
-   }
-   return j||{};
-  });
+ return r.text().then(function(txt){
+ var j=null;try{j=txt?JSON.parse(txt):null;}catch(e){}
+ if(!r.ok){
+ var e=new Error((j&&j.error&&j.error.message)||txt||('http '+r.status));
+ e.status=r.status;
+ e.detail=(j&&j.error&&j.error.message)||txt||'';
+ throw e;
+ }
+ return j||{};
+ });
  });
  }
  function post(url,body,t){return gj(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)},t);}
@@ -640,37 +643,39 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
  var range='Inserimento!'+startCol+rowNum+':'+endCol+rowNum;
 
  function numVal(x){
-  var n=Number(x);
-  return isFinite(n)?Math.round(n*100)/100:0;
+ var n=Number(x);
+ return isFinite(n)?Math.round(n*100)/100:0;
  }
  function sumArr(arr){
-  if(!arr||!arr.length)return 0;
-  return Math.round(arr.reduce(function(acc,v){return acc+numVal(v);},0)*100)/100;
+ if(!arr||!arr.length)return 0;
+ return Math.round(arr.reduce(function(acc,v){return acc+numVal(v);},0)*100)/100;
  }
 
  return gj('https://sheets.googleapis.com/v4/spreadsheets/'+encodeURIComponent(sheetId)+'/values/'+encodeURIComponent(range)+'?valueRenderOption=UNFORMATTED_VALUE',{},t)
  .then(function(cur){
-  var existing=(cur.values&&cur.values[0])?cur.values[0]:[];
-  var out=[];
-  for(var i=0;i<4;i++){
-   var addSum=sumArr(cols[i]);
-   var prevNum=(existing[i]!==undefined&&existing[i]!==''&&existing[i]!==null&&!isNaN(Number(existing[i])))?Number(existing[i]):0;
-   if(!addSum){
-    out.push(existing[i]!==undefined?existing[i]:'');
-   }else{
-    out.push(Math.round((prevNum+addSum)*100)/100);
-   }
-  }
-  var addQt=(cols[3]&&cols[3].length)?cols[3].length:0;
-  var prevQt=(existing[4]!==undefined&&existing[4]!==''&&existing[4]!==null&&!isNaN(Number(existing[4])))?Number(existing[4]):0;
-  if(!addQt){
-   out.push(existing[4]!==undefined?existing[4]:'');
-  }else{
-   out.push(prevQt+addQt);
-  }
-  return post('https://sheets.googleapis.com/v4/spreadsheets/'+encodeURIComponent(sheetId)+'/values/'+encodeURIComponent(range)+'?valueInputOption=USER_ENTERED',{
-   values:[out]
-  },t);
+ var existing=(cur.values&&cur.values[0])?cur.values[0]:[];
+ var out=[];
+ for(var i=0;i<4;i++){
+ var addSum=sumArr(cols[i]);
+ var prevNum=(existing[i]!==undefined&&existing[i]!==''&&existing[i]!==null&&!isNaN(Number(existing[i])))?Number(existing[i]):0;
+ if(!addSum){
+ out.push(existing[i]!==undefined?existing[i]:'');
+ }else{
+ out.push(Math.round((prevNum+addSum)*100)/100);
+ }
+ }
+ var addQt=(cols[3]&&cols[3].length)?cols[3].length:0;
+ var prevQt=(existing[4]!==undefined&&existing[4]!==''&&existing[4]!==null&&!isNaN(Number(existing[4])))?Number(existing[4]):0;
+ if(!addQt){
+ out.push(existing[4]!==undefined?existing[4]:'');
+ }else{
+ out.push(prevQt+addQt);
+ }
+ return gj('https://sheets.googleapis.com/v4/spreadsheets/'+encodeURIComponent(sheetId)+'/values/'+encodeURIComponent(range)+'?valueInputOption=USER_ENTERED',{
+ method:'PUT',
+ headers:{'Content-Type':'application/json'},
+ body:JSON.stringify({values:[out]})
+ },t);
  });
  }
 
@@ -727,6 +732,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
  var dname=dailyName(openD,'/');
  getToken(function(err,t){
  if(err){note(' '+errText(err)+' La giornata è chiusa ma il file non è su Drive.');return;}
+ if(state.daily!==false){
  createDaily(label,t,dname).catch(function(e){
  if(e&&e.stage==='create'&&e.status===400){dname=dailyName(openD,'-');return createDaily(label,t,dname);}
  throw e;
@@ -737,6 +743,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
  if(e&&e.status===401){tok=null;setG(false);}
  note(e&&e.status===403?' Google ha rifiutato l\u2019operazione: controlla che la tua email sia tra gli utenti di test e che le API Sheets e Drive siano attive.':e&&e.status?' Creazione del file non riuscita (errore '+e.status+').':' Non so se il file è stato creato: controlla Drive.');
  });
+ }
  syncMonthlyByEntryDate(DEFAULT_SEC,t).then(function(resList){
  resList.forEach(function(res){
  var line=document.createElement('div');
@@ -967,8 +974,9 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
  document.addEventListener('visibilitychange',function(){if(document.hidden)stopVoice(true);});
  window.addEventListener('pagehide',function(){stopVoice(true);});
  $('mic').addEventListener('click',startVoice);
- $('goOpt').addEventListener('click',function(){$('optSpeak').checked=!!state.speak;showView('opt');});
+ $('goOpt').addEventListener('click',function(){$('optDaily').checked=state.daily!==false;$('optSpeak').checked=!!state.speak;showView('opt');});
  $('oBack').addEventListener('click',function(){showView('home');});
+ $('optDaily').addEventListener('change',function(){state.daily=this.checked;save();});
  $('optSpeak').addEventListener('change',function(){state.speak=this.checked;save();});
  $('optTest').addEventListener('click',function(){
  var st=$('optTestSt'),started=false,failed=false;
