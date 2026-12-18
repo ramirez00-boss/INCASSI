@@ -351,7 +351,6 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
  });
  }
 
- // --- CREAZIONE, CONDIVISIONE E AGGIORNAMENTO FOGLIO MENSILE (mmaa V2) ---
  var SHARE_EMAIL='75chiaraluna@gmail.com';
  var DEFAULT_SEC='MAS';
  if(!state.monthIds)state.monthIds={};
@@ -715,7 +714,6 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
  function saveXlsx(label,ex,sm){
  var msg=document.createElement('span');sm.appendChild(msg);
  function note(t){msg.appendChild(document.createTextNode(t));}
- // Excel da condividere (secondario)
  if(window.XLSX){
  try{
  var data=buildXlsx(label,ex,'array'),blob=new Blob([data],{type:MIME}),file=null,name=fname();
@@ -878,7 +876,6 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
  if(!cur||cur.indexOf('Parla')===0||cur.indexOf('\u2026')===0)vsay('Microfono spento.');
  },IDLE_MS);
  }
- // Prepara la voce con un tocco dell'utente (iPhone la blocca se parte da sola)
  function unlockSpeech(){
  try{
  if(!window.speechSynthesis)return;
