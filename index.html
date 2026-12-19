@@ -276,11 +276,16 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
  var MIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
  var CATS=['CONT','APP','C C','UB'];
  var tok=null,tokExp=0,tc=null,pend=null;
- function setG(on){$('gst').textContent=on?'Google collegato':'Google non collegato';$('gbtn').hidden=on;}
+ var ALLOWED={'ramirez00.omar@gmail.com':'MAS','75chiaraluna@gmail.com':'GAR'};
+ var OWNER_EMAIL='ramirez00.omar@gmail.com';
+ var SEC=null,acct='',forceSel=false;
+ function setG(on){$('gst').textContent=on?('Google collegato'+(SEC?' ('+SEC+')':'')):'Google non collegato';$('gbtn').hidden=on;}
  function errText(e){
  if(e==='offline')return 'Accesso Google non disponibile: serve internet.';
  if(e==='popup_failed_to_open')return 'Il browser ha bloccato la finestra di accesso Google.';
  if(e==='popup_closed')return 'Accesso Google annullato.';
+ if(e==='not_allowed')return 'Account non abilitato: accedi con la mail di Omar o di Chiara.';
+ if(e==='userinfo_failed')return 'Non riesco a leggere la mail dell\u2019account Google.';
  return 'Accesso Google non riuscito.';
  }
  function getToken(cb){
@@ -288,16 +293,29 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
  if(!(window.google&&google.accounts&&google.accounts.oauth2)){cb('offline');return;}
  if(!tc){
  tc=google.accounts.oauth2.initTokenClient({
- client_id:CLIENT_ID,scope:'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets',
+ client_id:CLIENT_ID,scope:'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/drive.metadata.readonly',
  callback:function(r){
  var f=pend;pend=null;
- if(r&&r.access_token){tok=r.access_token;tokExp=Date.now()+(r.expires_in||3600)*1000;setG(true);if(f)f(null,tok);}
- else{tok=null;setG(false);if(f)f((r&&r.error)||'denied');}
+ if(r&&r.access_token){
+ var nt=r.access_token,ne=Date.now()+(r.expires_in||3600)*1000;
+ fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+nt}}).then(function(x){if(!x.ok)throw new Error('userinfo');return x.json();}).then(function(u){
+ var em=String((u&&u.email)||'').toLowerCase(),sec=ALLOWED[em];
+ if(!sec){
+ try{google.accounts.oauth2.revoke(nt,function(){});}catch(e){}
+ tok=null;SEC=null;acct='';forceSel=true;setG(false);
+ if(f)f('not_allowed');return;
+ }
+ if(state.acct!==em){state.monthIds={};state.acct=em;save();}
+ tok=nt;tokExp=ne;acct=em;SEC=sec;forceSel=false;setG(true);
+ if(f)f(null,tok);
+ }).catch(function(){tok=null;SEC=null;acct='';setG(false);if(f)f('userinfo_failed');});
+ }
+ else{tok=null;SEC=null;acct='';setG(false);if(f)f((r&&r.error)||'denied');}
  },
  error_callback:function(e){var f=pend;pend=null;if(f)f((e&&e.type)||'denied');}
  });
  }
- pend=cb;tc.requestAccessToken({});
+ pend=cb;tc.requestAccessToken(forceSel?{prompt:'select_account'}:{});
  }
  $('gbtn').addEventListener('click',function(){getToken(function(err){if(err)$('gst').textContent=errText(err);});});
  function gj(url,opt,t){
@@ -352,8 +370,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
  }
 
  var SHARE_EMAIL='75chiaraluna@gmail.com';
- var DEFAULT_SEC='MAS';
- if(!state.monthIds)state.monthIds={};
+  if(!state.monthIds)state.monthIds={};
  var MESI_IT=['GENNAIO','FEBBRAIO','MARZO','APRILE','MAGGIO','GIUGNO','LUGLIO','AGOSTO','SETTEMBRE','OTTOBRE','NOVEMBRE','DICEMBRE'];
  function rgb(hex){
  var n=parseInt(hex.slice(1),16);
@@ -372,7 +389,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
  .catch(function(e){return {shared:false,err:e};});
  }
  function findMonthlySheet(title,t){
- var q=encodeURIComponent("name = '"+title+"' and mimeType = 'application/vnd.google-apps.spreadsheet' and trashed = false");
+ var q=encodeURIComponent("name = '"+title+"' and mimeType = 'application/vnd.google-apps.spreadsheet' and trashed = false and '"+OWNER_EMAIL+"' in owners");
  return gj('https://www.googleapis.com/drive/v3/files?q='+q+'&includeItemsFromAllDrives=true&supportsAllDrives=true&fields=files(id,name)&orderBy=modifiedTime%20desc&pageSize=5',{},t)
  .then(function(res){return (res.files&&res.files.length)?res.files[0].id:null;});
  }
@@ -696,6 +713,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
  var savedId=state.monthIds[g.code]||'';
  var p=savedId?Promise.resolve({id:savedId,created:false}):findMonthlySheet(g.title,t).then(function(foundId){
  if(foundId)return {id:foundId,created:false};
+ if(sec!=='MAS'){var er=new Error('nosheet');er.noSheet=true;er.title=g.title;throw er;}
  return createMonthlySheet(g.y,g.m0,t);
  });
  return p.then(function(info){
@@ -742,10 +760,10 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
  note(e&&e.status===403?' Google ha rifiutato l\u2019operazione: controlla che la tua email sia tra gli utenti di test e che le API Sheets e Drive siano attive.':e&&e.status?' Creazione del file non riuscita (errore '+e.status+').':' Non so se il file è stato creato: controlla Drive.');
  });
  }
- syncMonthlyByEntryDate(DEFAULT_SEC,t).then(function(resList){
+ syncMonthlyByEntryDate(SEC,t).then(function(resList){
  resList.forEach(function(res){
  var line=document.createElement('div');
- var txt='Foglio mensile '+res.title+' ('+DEFAULT_SEC+') aggiornato al giorno '+res.day;
+ var txt='Foglio mensile '+res.title+' ('+SEC+') aggiornato al giorno '+res.day;
  if(res.created&&res.shared)txt+=' (condiviso con '+res.shareEmail+')';
  txt+='. ';
  line.appendChild(document.createTextNode(txt));
@@ -753,6 +771,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
  sm.appendChild(line);
  });
  }).catch(function(e){
+ if(e&&e.noSheet){note(' Il foglio mensile '+e.title+' non c\u2019è ancora o non è condiviso con te: lo crea Omar con il primo inserimento del mese.');return;}
  if(e&&e.status===401){tok=null;setG(false);}
  note(e&&e.status===403?' Permesso negato sul mensile: verifica condivisione su Drive.':e&&e.status?' Errore mensile ('+e.status+(e.detail?': '+e.detail:'')+').':' Errore aggiornamento foglio mensile.');
  });
