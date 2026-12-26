@@ -654,15 +654,15 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
  var n=Number(x);
  if(!isFinite(n))return '';
  n=Math.round(n*100)/100;
- return n?String(n):'';
+ return n?String(n).replace('.',','):'';
  }
  function baseOf(v){
  if(v===undefined||v===null||v==='')return '';
- if(typeof v==='number')return v?String(Math.round(v*100)/100):'';
+ if(typeof v==='number')return v?String(Math.round(v*100)/100).replace('.',','):'';
  var s=String(v).trim();
- if(s.charAt(0)==='=')return s.slice(1);
+ if(s.charAt(0)==='=')return s.slice(1).replace(/(\d)\.(\d)/g,'$1,$2');
  var n=Number(s.replace(',','.'));
- return (isFinite(n)&&n)?String(Math.round(n*100)/100):'';
+ return (isFinite(n)&&n)?String(Math.round(n*100)/100).replace('.',','):'';
  }
  function build(v,terms){
  if(!terms.length)return v!==undefined?v:'';
