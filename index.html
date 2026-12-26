@@ -467,8 +467,6 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 
  rows[c0+2][5]='Km Totali :';
  rows[c0+3][5]=' K. D. :';
- rows[c0+6][5]='CONSUMI/gg';
- rows[c0+7][5]='=IFERROR(P'+totRow+'/G'+(chsRow+11)+',0)';
  rows[c0+9][5]='NETTO UB';
  rows[c0+9][6]='=-SUM(E6:E'+lastDataRow+')/100*7+SUM(E6:E'+lastDataRow+')';
  rows[c0+10][5]='APP + UB';
@@ -487,8 +485,6 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 
  rows[c0+2][11]='Km Totali :';
  rows[c0+3][11]=' K. D. :';
- rows[c0+6][11]='CONSUMI/gg';
- rows[c0+7][11]='=IFERROR(Q'+totRow+'/M'+(chsRow+11)+',0)';
  rows[c0+9][11]='NETTO UB';
  rows[c0+9][12]='=-SUM(K6:K'+lastDataRow+')/100*7+SUM(K6:K'+lastDataRow+')';
  rows[c0+10][11]='APP + UB';
@@ -582,7 +578,6 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
  fillReq(comRow-1,comRow,19,21,C_G_DARK,true,true,false,null,10),
 
  fillReq(c0+2,c0+4,5,6,C_G_DARK,true,false,false,null,10),
- fillReq(c0+6,c0+8,5,6,C_G_DARK,true,false,false,'CENTER',10),
  fillReq(c0+9,c0+13,5,6,C_G_DARK,true,false,false,null,10),
  fillReq(c0+9,c0+13,6,7,C_G_MED,true,false,false,'RIGHT',10),
  fillReq(c0+10,c0+12,7,8,C_G_DARK,true,false,false,null,10),
@@ -591,7 +586,6 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
  fillReq(c0+15,c0+17,6,7,C_G_MED,true,false,false,'RIGHT',10),
 
  fillReq(c0+2,c0+4,11,12,C_Y_MED,true,false,false,null,10),
- fillReq(c0+6,c0+8,11,12,C_Y_DARK,true,false,false,'CENTER',10),
  fillReq(c0+9,c0+13,11,12,C_Y_MED,true,false,false,null,10),
  fillReq(c0+9,c0+13,12,13,C_Y_MED,true,false,false,'RIGHT',10),
  fillReq(c0+10,c0+12,13,14,C_Y_MED,true,false,false,null,10),
@@ -632,11 +626,9 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
  boxReq(netRow-1,comRow,9,11,B_THICK),
  boxReq(comRow-1,comRow,19,21,B_THICK),
  boxReq(c0+2,c0+4,5,7,B_THIN),
- boxReq(c0+6,c0+8,5,6,B_THIN),
  boxReq(c0+9,c0+13,5,9,B_THIN),
  boxReq(c0+15,c0+17,5,7,B_THIN),
  boxReq(c0+2,c0+4,11,13,B_THIN),
- boxReq(c0+6,c0+8,11,12,B_THIN),
  boxReq(c0+9,c0+13,11,15,B_THIN),
  boxReq(c0+15,c0+17,11,13,B_THIN)
  ];
@@ -658,35 +650,35 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
  var endCol=(sec==='MAS')?'L':'F';
  var range='Inserimento!'+startCol+rowNum+':'+endCol+rowNum;
 
- function numVal(x){
+ function numTerm(x){
  var n=Number(x);
- return isFinite(n)?Math.round(n*100)/100:0;
+ if(!isFinite(n))return '';
+ n=Math.round(n*100)/100;
+ return n?String(n):'';
  }
- function sumArr(arr){
- if(!arr||!arr.length)return 0;
- return Math.round(arr.reduce(function(acc,v){return acc+numVal(v);},0)*100)/100;
+ function baseOf(v){
+ if(v===undefined||v===null||v==='')return '';
+ if(typeof v==='number')return v?String(Math.round(v*100)/100):'';
+ var s=String(v).trim();
+ if(s.charAt(0)==='=')return s.slice(1);
+ var n=Number(s.replace(',','.'));
+ return (isFinite(n)&&n)?String(Math.round(n*100)/100):'';
+ }
+ function build(v,terms){
+ if(!terms.length)return v!==undefined?v:'';
+ return '='+[baseOf(v)].concat(terms).filter(Boolean).join('+');
  }
 
- return gj('https://sheets.googleapis.com/v4/spreadsheets/'+encodeURIComponent(sheetId)+'/values/'+encodeURIComponent(range)+'?valueRenderOption=UNFORMATTED_VALUE',{},t)
+ return gj('https://sheets.googleapis.com/v4/spreadsheets/'+encodeURIComponent(sheetId)+'/values/'+encodeURIComponent(range)+'?valueRenderOption=FORMULA',{},t)
  .then(function(cur){
  var existing=(cur.values&&cur.values[0])?cur.values[0]:[];
  var out=[];
  for(var i=0;i<4;i++){
- var addSum=sumArr(cols[i]);
- var prevNum=(existing[i]!==undefined&&existing[i]!==''&&existing[i]!==null&&!isNaN(Number(existing[i])))?Number(existing[i]):0;
- if(!addSum){
- out.push(existing[i]!==undefined?existing[i]:'');
- }else{
- out.push(Math.round((prevNum+addSum)*100)/100);
- }
+ var terms=(cols[i]||[]).map(numTerm).filter(Boolean);
+ out.push(build(existing[i],terms));
  }
  var addQt=(cols[3]&&cols[3].length)?cols[3].length:0;
- var prevQt=(existing[4]!==undefined&&existing[4]!==''&&existing[4]!==null&&!isNaN(Number(existing[4])))?Number(existing[4]):0;
- if(!addQt){
- out.push(existing[4]!==undefined?existing[4]:'');
- }else{
- out.push(prevQt+addQt);
- }
+ out.push(build(existing[4],addQt?[String(addQt)]:[]));
  return gj('https://sheets.googleapis.com/v4/spreadsheets/'+encodeURIComponent(sheetId)+'/values/'+encodeURIComponent(range)+'?valueInputOption=USER_ENTERED',{
  method:'PUT',
  headers:{'Content-Type':'application/json'},
